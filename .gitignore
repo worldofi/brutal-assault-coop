@@ -1,0 +1,9 @@
+# built files belong in a GitHub release, not in the repository
+/build/
+/installer/bin/
+/release/
+# never commit files of the game or of other people's mods
+*.pk3
+!/installer/assets/zz_brutalgore.pk3
+!/installer/assets/z_vr_skeleton.pk3
+/engine/code/parser/generated/

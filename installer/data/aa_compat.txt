@@ -1,0 +1,49 @@
+# aa_compat: how profile/main/zzz_brutal_1_compat.pk3 is put together from the files the player already has
+P profile/main/zzz_brutal_1_compat.pk3
+S 173320 f462d126 GAME ubersound/ubersound.scr
+S 277455 fac94da5 GAME ubersound/ubersound.scr
+S 170642 5a9137d5 HRRTM ubersound/ubersound.scr
+S 196527 7079f524 GAME ubersound/ubersound.scr
+S 203857 18c778f4 GAME ubersound/ubersound.scr
+S 201383 51132d05 GAME ubersound/ubersound.scr
+S 453106 cf049dde HZM ubersound/ubersound.scr
+S 4652 f81076c9 GAME sound/default.wav
+F 170641 4d52fbae ubersound/ubersound.scr
+C 0 0 56704
+C 0 4080 31
+C 1 131538 69
+C 0 62740 56
+C 2 56860 14750
+C 0 21340 32
+C 3 120360 103
+C 0 22920 38
+C 4 121779 107
+C 0 22920 38
+C 4 121940 100
+C 0 22920 38
+C 1 170658 66
+C 0 69200 43
+C 0 21340 32
+C 5 121035 103
+C 0 22920 38
+C 0 74380 119
+C 0 131700 20
+T p44
+C 1 176140 63
+C 0 74580 56
+T train
+C 6 76439 132
+C 0 4080 31
+T ba
+C 0 64840 33
+C 1 166860 27
+C 0 62740 56
+C 2 73180 27
+C 0 62680 38
+C 4 120400 56
+C 0 22920 38
+C 3 121880 106
+C 0 22920 38
+C 2 73199 97443
+F 4652 f81076c9 sound/null.wav
+C 7 0 4652

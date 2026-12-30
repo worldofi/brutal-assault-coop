@@ -1,0 +1,3368 @@
+diff -ruN a/code/cgame/cg_ads.cpp b/code/cgame/cg_ads.cpp
+--- a/code/cgame/cg_ads.cpp	2026-12-30 17:22:58.190499100 +0100
++++ b/code/cgame/cg_ads.cpp	2026-12-30 17:23:28.682119700 +0100
+@@ -62,11 +62,28 @@
+     {"M1 Garand", {5.4f, -1.67f, -10.18f}, {68.7f, -0.87f, -10.66f}, 9.0f, 0.0f, "weapons/garand/"},
+ };
+ 
++
++// Measured on the installed Hi-Res Realism meshes in their held pose.
++// The same TIKI paths are used by the stock meshes, so the profile opts in.
++static const adsGun_t adsHrrtmGuns[] = {
++    {"BAR",                {-1.4f, -1.16f, -7.88f}, {77.25f, -2.40f, -8.67f},  9.0f, 0.0f},
++    {"Colt 45",            {2.20f, -0.72f, -6.64f}, {21.55f, -0.96f, -6.56f}, 16.0f, 0.0f},
++    {"Hi-Standard Silenced",{1.09f, -0.89f, -6.38f}, {44.56f, -0.88f, -6.29f}, 16.0f, 0.0f},
++    {"M1 Garand",          {6.06f, -1.81f, -11.37f},{83.12f, -1.62f, -11.39f}, 9.0f, 0.0f},
++    {"MP40",               {13.36f,-2.27f, -11.53f},{54.10f, -1.81f, -11.37f},12.0f, 0.0f},
++    {"Mauser KAR 98K",     {35.36f,-1.54f, -10.62f},{82.65f, -1.58f, -10.89f},14.0f, 0.0f},
++    {"Shotgun",            {3.55f, -2.62f, -7.70f}, {66.94f, -1.20f, -9.13f}, 12.0f, -6.0f},
++    {"StG 44",             {12.55f,-2.31f, -13.91f},{52.66f, -2.71f, -12.98f},12.0f, 0.0f},
++    {"Thompson",           {-12.36f,-2.21f,-10.62f},{40.35f, -1.65f, -10.56f},10.0f, 0.0f},
++    {"Walther P38",        {0.82f, -1.06f, -6.31f}, {19.95f, -1.22f, -6.50f}, 16.0f, 0.0f},
++};
++
+ #define ADS_GUN_SCALE 0.52f // of every gun's tiki: cm to game units
+ 
+ static cvar_t *g_ads;
+ static cvar_t *cg_adsZoom;
+ static cvar_t *cg_adsRecoil;
++static cvar_t *cg_adsHrrtm;
+ 
+ static const adsGun_t *adsGun;
+ static char            adsName[MAX_QPATH];
+@@ -87,6 +104,7 @@
+     g_ads      = cgi.Cvar_Get("g_ads", "1", CVAR_ARCHIVE);
+     cg_adsZoom = cgi.Cvar_Get("cg_adsZoom", "0.25", CVAR_ARCHIVE);
+     cg_adsRecoil = cgi.Cvar_Get("cg_adsRecoil", "0.1", CVAR_ARCHIVE);
++    cg_adsHrrtm = cgi.Cvar_Get("cg_adsHrrtm", "0", 0);
+     adsGun     = NULL;
+     adsKickTime = -10000;
+     adsName[0] = 0;
+@@ -100,7 +118,7 @@
+     const playerState_t *ps = &cg.snap->ps;
+     usercmd_t            cmd;
+ 
+-    if (!g_ads->integer || !adsGun || cgs.gametype != GT_SINGLE_PLAYER || cg_3rd_person->integer) {
++    if (!g_ads->integer || !adsGun || !cgs.brutal || cg_3rd_person->integer) {
+         return qfalse;
+     }
+     if (ps->stats[STAT_HEALTH] <= 0 || ps->stats[STAT_INZOOM]
+@@ -321,9 +339,17 @@
+     float           frac, recoil, ease;
+     int             iTag, i, j;
+ 
+-    if (!gun || !g_ads->integer || cgs.gametype != GT_SINGLE_PLAYER) {
++    if (!gun || !g_ads->integer || !cgs.brutal) {
+         return;
+     }
++    if (cg_adsHrrtm->integer && !gun->mesh) {
++        for (i = 0; i < (int)ARRAY_LEN(adsHrrtmGuns); i++) {
++            if (!Q_stricmp(gun->name, adsHrrtmGuns[i].name)) {
++                gun = &adsHrrtmGuns[i];
++                break;
++            }
++        }
++    }
+     iTag = cgi.Tag_NumForName(arms->tiki, "tag_weapon_right");
+     if (iTag < 0) {
+         return;
+@@ -422,3 +448,62 @@
+     }
+     VectorCopy(origin, arms->origin);
+ }
++
++// Sight mesh diagnostic from upstream commit 0d3d37b.
++void CG_Ads_Dump_f(void)
++{
++    static float bones[128 * 12];
++    int          i, mesh, s, j, k, n;
++
++    if (!cg.snap || !cgi.Cvar_Get("developer", "0", 0)->integer) {
++        return;
++    }
++
++    for (i = 0; i < cg.snap->numEntities; i++) {
++        const entityState_t *es = &cg.snap->entities[i];
++        refEntity_t          ref;
++        dtiki_t             *tiki;
++
++        if (es->parent != cg.snap->ps.clientNum || es->modelindex <= 0 || es->modelindex >= MAX_MODELS) {
++            continue;
++        }
++        tiki = cgi.R_Model_GetHandle(cgs.model_draw[es->modelindex]);
++        if (!tiki) {
++            continue;
++        }
++        memset(&ref, 0, sizeof(ref));
++        ref.hModel                = cgs.model_draw[es->modelindex];
++        ref.tiki                  = tiki;
++        ref.entityNumber          = es->number;
++        ref.frameInfo[0].index    = 0;
++        ref.frameInfo[0].time     = 0;
++        ref.frameInfo[0].weight   = 1;
++        ref.actionWeight          = 1;
++        n = cgi.Gore_GetPose(&ref, bones, 128);
++        cgi.Printf("ADSGUN %s: %d bones, %d meshes\n", tiki->name, n, tiki->numMeshes);
++        for (mesh = 0; mesh < tiki->numMeshes && n > 0; mesh++) {
++            skelHeaderGame_t  *skel = cgi.Gore_GetSkel(tiki->mesh[mesh]);
++            skelSurfaceGame_t *sf   = skel ? skel->pSurfaces : NULL;
++            for (s = 0; skel && s < skel->numSurfaces && sf; s++, sf = sf->pNext) {
++                byte *v = (byte *)sf->pVerts;
++                for (j = 0; j < sf->numVerts; j++) {
++                    skeletorVertex_t *sv = (skeletorVertex_t *)v;
++                    skelWeight_t     *w  = (skelWeight_t *)(v + sizeof(skeletorVertex_t) + sizeof(skeletorMorph_t) * sv->numMorphs);
++                    vec3_t            p  = {0, 0, 0};
++                    for (k = 0; k < sv->numWeights; k++, w++) {
++                        int b = !mesh ? w->boneIndex : cgi.Gore_GetLocalChannel(tiki, skel->pBones[w->boneIndex].channel);
++                        if (b < 0 || b >= n) {
++                            continue;
++                        }
++                        const float *m = bones + b * 12;
++                        for (int r = 0; r < 3; r++) {
++                            p[r] += w->boneWeight * (m[r * 3] * w->offset[0] + m[r * 3 + 1] * w->offset[1] + m[r * 3 + 2] * w->offset[2] + m[9 + r]);
++                        }
++                    }
++                    cgi.Printf("ADSV %s %d %.2f %.2f %.2f\n", tiki->name, mesh, p[0], p[1], p[2]);
++                    v += sizeof(skeletorVertex_t) + sizeof(skeletorMorph_t) * sv->numMorphs + sizeof(skelWeight_t) * sv->numWeights;
++                }
++            }
++        }
++    }
++}
+diff -ruN a/code/cgame/cg_brutalblood.cpp b/code/cgame/cg_brutalblood.cpp
+--- a/code/cgame/cg_brutalblood.cpp	2026-12-30 17:22:58.191664300 +0100
++++ b/code/cgame/cg_brutalblood.cpp	2026-12-30 17:23:28.684119500 +0100
+@@ -108,7 +108,7 @@
+ 
+ static qboolean BB_On(void)
+ {
+-    return cg_bloodFX && cg_bloodFX->integer && cgs.gametype == GT_SINGLE_PLAYER;
++    return cg_bloodFX && cg_bloodFX->integer && cgs.brutal;
+ }
+ 
+ static qboolean BB_RunsOn(void)
+diff -ruN a/code/cgame/cg_brutalgore.cpp b/code/cgame/cg_brutalgore.cpp
+--- a/code/cgame/cg_brutalgore.cpp	2026-12-30 17:22:58.192177800 +0100
++++ b/code/cgame/cg_brutalgore.cpp	2026-12-30 17:23:28.688119500 +0100
+@@ -37,6 +37,7 @@
+ #include "cg_brutalguts.h"
+ #include "cg_ragdoll.h"
+ #include "../tiki/tiki_shared.h"
++#include "../fgame/bg_ballistics.h"
+ 
+ #include <string.h>
+ #include <stdlib.h>
+@@ -45,10 +46,9 @@
+ #define BG_MAX_BONES        128
+ #define BG_MAX_MODELS       64
+ #define BG_PRELOAD          40              // made as they come into view, up to so many; the rest once shot
+-#define BG_MAX_ENTS         64
++#define BG_MAX_ENTS         128
+ #define BG_MAX_WOUNDED      24              // cg_gore.cpp's MAX_BODIES: bodies and pieces
+-#define BG_MAX_PIECES       12
+-#define BG_PIECE_LIFE       30000
++#define BG_MAX_PIECES       48              // (and the 64 dead: cg_gore.cpp's MAX_BODIES)
+ #define BG_MAX_DROPS        256
+ #define BG_MAX_QUEUED       96              // bullet hits waiting for their frame (BG_ShotQueue)
+ #define BG_MAX_BLASTS       3
+@@ -124,6 +124,8 @@
+     float       scale;              // tiki load scale times the entity's
+     int         numBones;
+     qboolean    posed;              // pose worked out for ref
++    int         reposed;            // cg.time the pose was last taken from the physics, not drawn (BG_Pose)
++    qboolean    lostLimbs;          // something has been cut off him (BG_LoseParts)
+     int         numWounds, nextWound;
+     int         nextLand;           // blood landing on him starts a run no more often than this
+     int         blastTime;          // the last blast that hurt him, how far he was from it, how hard it hit (0 to 1)
+@@ -178,7 +180,7 @@
+ 
+ static qboolean BG_On(void)
+ {
+-    return cg_gore && cg_gore->integer && cgs.gametype == GT_SINGLE_PLAYER;
++    return cg_gore && cg_gore->integer && cgs.brutal;
+ }
+ 
+ // the player himself: his body as he sees it, looking down (cg_playerbody.cpp), or from behind
+@@ -390,6 +392,67 @@
+ 
+ /*
+ =================
++CG_BrutalGore_MeshBounds
++
++How big a model really is, by its vertices as that entity was last drawn. (A TIKI's own bounds have its animations'
++in them: a truck's are twice as long as the truck.)
++=================
++*/
++qboolean CG_BrutalGore_MeshBounds(dtiki_t *tiki, int entityNum, vec3_t mins, vec3_t maxs)
++{
++    static int   parents[256];
++    static char  names[256 * 32];
++    static float bones[256 * 12];
++    int          n = cgi.TIKI_GetSkeleton(tiki, entityNum, 1, 256, parents, names, 32, bones);
++
++    ClearBounds(mins, maxs);
++    for (int mesh = 0; n > 0 && n <= 256 && mesh < tiki->numMeshes; mesh++) {
++        skelHeaderGame_t *skel = cgi.Gore_GetSkel(tiki->mesh[mesh]);
++
++        if (!skel) {
++            continue;
++        }
++        skelSurfaceGame_t *sf = skel->pSurfaces;
++        for (int s = 0; s < skel->numSurfaces && sf; s++, sf = sf->pNext) {
++            byte *v = (byte *)sf->pVerts;
++
++            if (Q_stristr(sf->name, "light") || Q_stristr(sf->name, "beam")) {
++                continue; // (the beams of its headlights reach well ahead of it)
++            }
++            for (int j = 0; j < sf->numVerts; j++) {
++                skeletorVertex_t *sv = (skeletorVertex_t *)v;
++                skelWeight_t     *w =
++                    (skelWeight_t *)(v + sizeof(skeletorVertex_t) + sizeof(skeletorMorph_t) * sv->numMorphs);
++                vec3_t at  = {0, 0, 0};
++                float  sum = 0;
++
++                for (int k = 0; k < sv->numWeights; k++) {
++                    int bone = BG_MapBone(tiki, skel, mesh, w[k].boneIndex);
++                    if (bone < 0 || bone >= n) {
++                        continue;
++                    }
++                    const float *m = bones + bone * 12;
++                    for (int c = 0; c < 3; c++) {
++                        at[c] += w[k].boneWeight
++                               * ((w[k].offset[0] * m[c] + w[k].offset[1] * m[3 + c] + w[k].offset[2] * m[6 + c])
++                                      * tiki->load_scale
++                                  + m[9 + c]);
++                    }
++                    sum += w[k].boneWeight;
++                }
++                if (sum > 0.9f) {
++                    AddPointToBounds(at, mins, maxs);
++                }
++                v += sizeof(skeletorVertex_t) + sizeof(skeletorMorph_t) * sv->numMorphs
++                   + sizeof(skelWeight_t) * sv->numWeights;
++            }
++        }
++    }
++    return mins[0] < maxs[0] ? qtrue : qfalse;
++}
++
++/*
++=================
+ BG_Capsules
+ 
+ The body as capsules round its bones, for blood in the air to land on (cg_brutalblood.cpp
+@@ -755,8 +818,20 @@
+     }
+ }
+ 
++// Keep the corpse hittable when its ragdoll outlasts its networked draw updates.
++static bool BG_CanHit(const bgEnt_t *e, int recentMs)
++{
++    return e && e->lastSeen && cg.time >= e->lastSeen
++        && (cg.time - e->lastSeen <= recentMs || (e->dead && CG_Ragdoll_Has(e->entityNum)));
++}
++
+ static qboolean BG_Pose(bgEnt_t *e)
+ {
++    // (a corpse the server hasn't sent lately: its ragdoll has moved on since it was last drawn)
++    if (e->dead && cg.time - e->lastSeen > 100 && e->reposed != cg.time && CG_Ragdoll_Repose(e->entityNum, &e->ref)) {
++        e->reposed = cg.time;
++        e->posed   = qfalse;
++    }
+     if (!e->posed) {
+         if (cgi.Gore_GetPose(&e->ref, e->pose, BG_MAX_BONES) != e->numBones) {
+             return qfalse;
+@@ -963,16 +1038,20 @@
+ */
+ static int BG_Caps(bgEnt_t *e, vec3_t a[24], vec3_t b[24], float r[24], int bone[24])
+ {
+-    bgModel_t *m;
+-    int        i, n = 0;
++    bgModel_t    *m;
++    int           i, n = 0;
++    unsigned char lost[BG_MAX_BONES] = {0};
+ 
+     if (e->model < 0 || e->model >= BG_MAX_MODELS || !BG_Pose(e)) {
+         return 0;
+     }
+     m = &bgModels[e->model];
++    if (e->lostLimbs && e->body) {
++        Gore_LostBones(e->body, lost, BG_MAX_BONES); // (what has been cut off isn't there to be hit)
++    }
+     for (i = 0; i < m->numBones && i < e->numBones && n < 24; i++) {
+         int p = m->parents[i];
+-        if (m->capR[i] <= 0 || p < 0 || p >= e->numBones) {
++        if (m->capR[i] <= 0 || p < 0 || p >= e->numBones || lost[p]) {
+             continue;
+         }
+         BG_ToWorld(e->origin, e->axis, e->scale, e->pose + p * 12 + 9, a[n], qfalse);
+@@ -981,7 +1060,7 @@
+         bone[n] = p;
+         n++;
+     }
+-    if (m->head >= 0 && m->neck >= 0 && m->head < e->numBones && m->neck < e->numBones && n < 24) {
++    if (m->head >= 0 && !lost[m->head] && m->neck >= 0 && m->head < e->numBones && m->neck < e->numBones && n < 24) {
+         vec3_t up;
+         BG_ToWorld(e->origin, e->axis, e->scale, e->pose + m->neck * 12 + 9, a[n], qfalse);
+         BG_ToWorld(e->origin, e->axis, e->scale, e->pose + m->head * 12 + 9, b[n], qfalse);
+@@ -1149,6 +1228,16 @@
+     Gore_Bleed(e->body, e->pose, rp, hint, 2.4f * sqrt(amount), 3, (unsigned)cg.time * 31u + rand());
+ }
+ 
++// his ragdoll told what has been cut off him (again if it was made anew)
++static void BG_LoseParts(bgEnt_t *e)
++{
++    unsigned char lost[BG_MAX_BONES];
++
++    if (e->lostLimbs && e->body && e->dead && Gore_LostBones(e->body, lost, BG_MAX_BONES)) {
++        CG_Ragdoll_LoseBones(e->entityNum, lost, e->numBones);
++    }
++}
++
+ /*
+ =================
+ BG_Sever
+@@ -1165,6 +1254,10 @@
+         return;
+     }
+     n = Gore_Sever(e->body, pieces, centres, bones, 4);
++    if (n > 0) {
++        e->lostLimbs = qtrue;
++        BG_LoseParts(e);
++    }
+     for (i = 0; i < n; i++) {
+         bgPiece_t *p = &bgPieces[bgPieceNext];
+         bgPieceNext  = (bgPieceNext + 1) % BG_MAX_PIECES;
+@@ -1209,37 +1302,54 @@
+ CGM_BRUTAL_GORE_HIT (fgame weaputils.cpp BulletAttack): a bullet into someone.
+ =================
+ */
+-static void BG_Round(int calibre, int damage, float *energy, float *rIn, float *rOut, qboolean *small)
++static void BG_Round(int calibre, float left, float *energy, float *harm, float *rIn, float *rOut, qboolean *small)
+ {
+-    // how far it goes through flesh (metres; bone costs it six times that) and the hole it makes,
+-    // by what it is: 9 mm and .45 about a centimetre across, a rifle's no wider going in, but it
+-    // comes out as wide as a thumb is long. Pistols, submachine guns and shot stop at a bone and
+-    // stay in him; a rifle's can go right through.
+-    *small = qfalse;
++    // how far it goes through flesh (metres; bone costs it six times that: bg_ballistics.h) and the
++    // hole it makes, by what it is: 9 mm and .45 about a centimetre across, and little wider coming
++    // out, jacketed as they are; a rifle's no wider going in, but it turns over and comes out as wide
++    // as a thumb is long. Shot and a .22 stay in him.
++    const bgRound_t round = BG_RoundOf(calibre);
++
++    *energy = round.reach * left;
++    *harm   = round.harm * left * left;
++    *small  = qfalse;
+     switch (calibre) {
+     case BG_CALIBRE_PISTOL:
+-        *small  = qtrue;
+-        *energy = 0.30f;
+-        *rIn = *rOut = 0.0055f;
++        *rIn  = 0.0057f;
++        *rOut = 0.0075f;
++        break;
++    case BG_CALIBRE_9MM:
++        *rIn  = 0.0050f;
++        *rOut = 0.0070f;
++        break;
++    case BG_CALIBRE_SMALL:
++        *small = qtrue;
++        *rIn = *rOut = 0.0040f;
+         break;
+     case BG_CALIBRE_PELLET:
+-        *small  = qtrue;
+-        *energy = 0.18f;
++        *small = qtrue;
+         *rIn = *rOut = 0.0045f;
+         break;
+     case BG_CALIBRE_HEAVY:
+-        *energy = 1.5f;
+-        *rIn    = 0.011f;
+-        *rOut   = 0.028f;
++        *rIn  = 0.011f;
++        *rOut = 0.028f;
++        break;
++    case BG_CALIBRE_MEDIUM:
++        *rIn  = 0.0062f;
++        *rOut = 0.0115f;
+         break;
+     default:
+-        *energy = 0.50f + (damage > 120 ? 120 : damage < 0 ? 0 : damage) * 0.003f;
+-        *rIn    = 0.0065f;
+-        *rOut   = 0.0140f;
++        *rIn  = 0.0065f;
++        *rOut = 0.0140f;
+         break;
+     }
+ }
+ 
++static qboolean BG_IsHandgun(int calibre)
++{
++    return calibre == BG_CALIBRE_PISTOL || calibre == BG_CALIBRE_9MM || calibre == BG_CALIBRE_SMALL;
++}
++
+ // has he a helmet (or a cap) on: it hasn't been shot off him yet
+ static qboolean BG_HatOn(const bgEnt_t *e, const bgModel_t *m)
+ {
+@@ -1368,7 +1478,8 @@
+     bgModel_t *m;
+     vec3_t     p, d, out;
+     goreShot_t r;
+-    float      energy, rIn, rOut;
++    float      energy, harm, rIn, rOut;
++    const float left = BG_CALIBRE_LEFT(calibre); // (it may have been through someone already)
+     int        mi, bone, k;
+     qboolean   small;
+ 
+@@ -1384,7 +1495,7 @@
+         VectorAdd(point, bgPlayerShift, point);
+     }
+     e = BG_Ent(entityNum);
+-    if (!e || cg.time - e->lastSeen > 500) {
++    if (!BG_CanHit(e, 500)) {
+         if (cg_goreDebug->integer) {
+             cgi.Printf("brutal gore: shot at %d: not drawn lately\n", entityNum);
+         }
+@@ -1410,7 +1521,8 @@
+         return;
+     }
+     bgWhole_t whole(e);
+-    BG_Round(calibre, damage, &energy, &rIn, &rOut, &small);
++    calibre &= BG_CALIBRE_ROUND;
++    BG_Round(calibre, left, &energy, &harm, &rIn, &rOut, &small);
+     if (cg_bloodFX_On()) {
+         CG_BB_Impact(point, dir, entityNum, damage);
+         // the neck, the head or a thigh: an artery, a spurt out of the exit
+@@ -1429,25 +1541,28 @@
+     BG_ToModel(e->origin, e->axis, e->scale, point, p, qfalse);
+     VectorNormalize2(dir, d);
+     BG_ToModel(e->origin, e->axis, e->scale, d, d, qtrue);
+-    // a small round does go through a hand, and a head with no helmet on it
++    // even a .22 goes through a hand; a helmet takes most of a pistol's round, which then stays in
+     bone = Gore_NearBone(e->body, e->pose, p);
+-    if (small && bone >= 0 && bone < m->numBones && calibre == BG_CALIBRE_PISTOL) {
++    if (bone >= 0 && bone < m->numBones && BG_IsHandgun(calibre)) {
+         const char *name = m->names[bone];
+         if (Q_stristr(name, "Hand") || Q_stristr(name, "Finger")) {
+             small = qfalse;
+-        } else if ((location == HITLOC_HEAD || location == HITLOC_HELMET || bone == m->head) && !BG_HatOn(e, m)) {
+-            small  = qfalse;
+-            energy = 0.8f;
+-            rOut   = 0.011f;
++        } else if ((location == HITLOC_HEAD || location == HITLOC_HELMET || bone == m->head)) {
++            if (BG_HatOn(e, m)) {
++                small  = qtrue;
++                energy = energy < 0.30f ? energy : 0.30f;
++            } else if (!small) {
++                rOut = 0.011f;
++            }
+         }
+     }
+-    k = small ? Gore_ShotSmall(e->body, e->pose, p, d, rIn, energy, &r)
+-              : Gore_Shot(e->body, e->pose, p, d, rIn, rOut, energy, &r);
++    k = small ? Gore_ShotSmall(e->body, e->pose, p, d, rIn, energy, harm, &r)
++              : Gore_Shot(e->body, e->pose, p, d, rIn, rOut, energy, harm, &r);
+     if (!k && BG_IsPlayer(entityNum) && BG_AimAt(e, point, dir, point)) {
+         // (the body he sees stands straighter than the one the server shot at: into the nearest of it)
+         BG_ToModel(e->origin, e->axis, e->scale, point, p, qfalse);
+-        k = small ? Gore_ShotSmall(e->body, e->pose, p, d, rIn, energy, &r)
+-                  : Gore_Shot(e->body, e->pose, p, d, rIn, rOut, energy, &r);
++        k = small ? Gore_ShotSmall(e->body, e->pose, p, d, rIn, energy, harm, &r)
++                  : Gore_Shot(e->body, e->pose, p, d, rIn, rOut, energy, harm, &r);
+     }
+     if (!k) {
+         if (cg_goreDebug->integer) {
+@@ -1604,7 +1719,7 @@
+     float      best = 1e9f;
+     int        i, k, bone = -1;
+ 
+-    if (!e || cg.time - e->lastSeen > 500 || BG_IsPlayer(entityNum)) { // (himself: BG_Shot puts it where he is)
++    if (!BG_CanHit(e, 500) || BG_IsPlayer(entityNum)) { // (himself: BG_Shot puts it where he is)
+         return -1;
+     }
+     if ((e->model = BG_Model(e->tiki, e->ref.hModel, 2)) < 0 || bgModels[e->model].gore <= 0) {
+@@ -1651,7 +1766,7 @@
+     vec3_t       p, d;
+     int          k;
+ 
+-    if (!e || cg.time - e->lastSeen > 500 || bone >= e->numBones || !BG_Pose(e)) {
++    if (!BG_CanHit(e, 500) || bone >= e->numBones || !BG_Pose(e)) {
+         return qfalse;
+     }
+     b = e->pose + bone * 12;
+@@ -1917,7 +2032,7 @@
+             e->blastDue = 0;
+             continue;
+         }
+-        if (cg.time - e->lastSeen > 300) {
++        if (!BG_CanHit(e, 300)) {
+             continue;
+         }
+         mi = BG_Model(e->tiki, e->ref.hModel, 1);
+@@ -2092,7 +2207,7 @@
+         bgEnt_t *e;
+         CG_Ragdoll_Blasted(entityNum, origin, radius, speed);
+         if (BG_On() && cg.snap && (!BG_IsPlayer(entityNum) || BG_PlayerOn()) && (e = BG_Ent(entityNum)) != NULL
+-            && cg.time - e->lastSeen <= 1000) {
++            && BG_CanHit(e, 1000)) {
+             if (killed & 2) {
+                 // one of ours, and he lives: kept for if he doesn't (BG_Hold)
+                 if (!e->heldBlast || cg.time - e->blastTime > 600) {
+@@ -2133,7 +2248,7 @@
+     for (i = 0; i < BG_MAX_ENTS; i++) {
+         bgEnt_t *e = &bgEnts[i];
+         float    dist;
+-        if (!e->lastSeen || !e->dead || cg.time - e->lastSeen > 300) {
++        if (!e->dead || !BG_CanHit(e, 300)) {
+             continue;
+         }
+         dist = Distance(e->ref.lightingOrigin, origin); // (where his ragdoll lies, not where he died)
+@@ -2453,18 +2568,34 @@
+     CG_WarCrime_Add(e->dead && !down ? "shooting a dead enemy" : "shooting a dying enemy");
+ }
+ 
++// where the server would have had it, for what it takes out of the round (BG_BodyCost)
++static int BG_LimbLocation(const char *name)
++{
++    return Q_stristr(name, "Head")                                  ? HITLOC_HEAD
++         : Q_stristr(name, "Neck")                                  ? HITLOC_NECK
++         : Q_stristr(name, "Thigh")                                 ? HITLOC_R_LEG_UPPER
++         : Q_stristr(name, "Calf")                                  ? HITLOC_R_LEG_LOWER
++         : Q_stristr(name, "Foot") || Q_stristr(name, "Hand")       ? HITLOC_R_FOOT
++         : Q_stristr(name, "UpperArm") || Q_stristr(name, "Forearm") ? HITLOC_R_ARM_UPPER
++         : Q_stristr(name, "Pelvis")                                ? HITLOC_PELVIS
++                                                                    : HITLOC_TORSO_UPPER;
++}
++
+ static void BG_Path(const vec3_t start, const vec3_t end, int damage, int calibre)
+ {
+     vec3_t dir;
+-    float  len;
++    float  len, left = BG_CALIBRE_LEFT(calibre); // (a stretch of its way: it may have been through someone)
++    // (the player's, then: the byte's flag, or it starts at his eyes)
++    const qboolean own = (calibre & BG_CALIBRE_XRAY) ? qtrue : qfalse;
+     int    i, j, hits = 0;
+     struct {
+         int    ent;
+         float  s;
+         vec3_t at;
+-        int    location;
++        int    location, cost;
+     } found[8], tmp;
+ 
++    calibre &= BG_CALIBRE_ROUND;
+     if (!BG_On() || !cg.snap) {
+         return;
+     }
+@@ -2478,27 +2609,29 @@
+     }
+     for (i = 0; i < BG_MAX_ENTS; i++) {
+         bgEnt_t   *e = &bgEnts[i];
+-        vec3_t     a[24], b[24], mid, off;
++        vec3_t     a[24], b[24], mid, off, hips;
+         float      r[24], best = 2, bestD2 = 0, bestR = 0;
+         int        bone[24], n, mi, bj = -1;
+         bgModel_t *m;
+ 
+-        if (!e->lastSeen || !e->dead || cg.time - e->lastSeen > 300) {
++        if (!e->dead || !BG_CanHit(e, 300)) {
+             continue;
+         }
+         if (cg_goreDebug->integer > 1) {
+             cgi.Printf("brutal gore: corpse %d at %.0f %.0f %.0f\n", e->entityNum, e->origin[0], e->origin[1], e->origin[2]);
+         }
+         // (far off the path: not worked out)
+-        VectorSubtract(e->origin, start, off);
++        if (!CG_Ragdoll_Hips(e->entityNum, hips)) {
++            VectorCopy(e->origin, hips);
++        }
++        VectorSubtract(hips, start, off);
+         {
+             float t = DotProduct(off, dir);
+-            // (the server's origin: where he died; his ragdoll can lie well away from it)
+-            if (t < -320 || t > len + 320) {
++            if (t < -160 || t > len + 160) {
+                 continue;
+             }
+             VectorMA(start, t, dir, mid);
+-            if (Distance(mid, e->origin) > 320) {
++            if (Distance(mid, hips) > 160) {
+                 continue;
+             }
+         }
+@@ -2536,9 +2669,10 @@
+             found[k].location = Q_stristr(m->names[bone[bj]], "Head") ? HITLOC_HEAD
+                               : Q_stristr(m->names[bone[bj]], "Neck") ? HITLOC_NECK
+                                                                      : -1;
++            found[k].cost = BG_LimbLocation(m->names[bone[bj]]);
+         }
+     }
+-    // the nearest first: the first two it meets
++    // the nearest first: as many as the round gets through
+     for (i = 0; i < hits; i++) {
+         for (j = i + 1; j < hits; j++) {
+             if (found[j].s < found[i].s) {
+@@ -2548,13 +2682,14 @@
+             }
+         }
+     }
+-    for (i = 0; i < hits && i < 2; i++) {
++    for (i = 0; i < hits && left > 0; i++) {
+         if (cg_goreDebug->integer) {
+             cgi.Printf("brutal gore: bullet path through corpse %d\n", found[i].ent);
+         }
+-        BG_WarCrime(BG_Ent(found[i].ent), start);
+-        BG_QueueShot(found[i].ent, found[i].at, dir, damage, found[i].location, calibre);
+-        CG_Ragdoll_BulletHit(found[i].ent, found[i].at, dir, damage);
++        BG_WarCrime(BG_Ent(found[i].ent), own ? cg.refdef.vieworg : start);
++        BG_QueueShot(found[i].ent, found[i].at, dir, (int)(damage * left), found[i].location, calibre | BG_CALIBRE_SPENT(left));
++        CG_Ragdoll_BulletHit(found[i].ent, found[i].at, dir, (int)(damage * left));
++        left = BG_RoundLeft(calibre, left, found[i].cost);
+     }
+ }
+ 
+@@ -2794,7 +2929,8 @@
+     }
+     e = BG_Ent(num);
+     // someone new in that entity (another character, back to life, long gone): a clean body
+-    if (e && (e->tiki != model->tiki || (e->dead && !dead) || cg.time - e->lastSeen > 30000)) {
++    if (e && (e->tiki != model->tiki || (e->dead && !dead) || cg.time < e->lastSeen
++              || (!e->dead && cg.time - e->lastSeen > 30000))) {
+         BG_FreeEnt(e);
+         e = NULL;
+     }
+@@ -2835,6 +2971,7 @@
+         e->deadAt = 0;
+     }
+     e->dead = dead;
++    BG_LoseParts(e);
+     if (dead && (e->numHeld || e->heldBlast)) {
+         BG_Release(e);
+     }
+@@ -3068,7 +3205,7 @@
+         if (!p->start) {
+             continue;
+         }
+-        if (cg.time - p->start > BG_PIECE_LIFE || cg.time < p->start) {
++        if (cg.time < p->start) {
+             Gore_FreeBody(p->body);
+             memset(p, 0, sizeof(*p));
+             continue;
+@@ -3215,17 +3352,55 @@
+         int      bone[24], k;
+         n = cgi.Argc() > 2 ? atoi(cgi.Argv(2)) : 1;
+         for (i = 0; i < BG_MAX_ENTS; i++) {
+-            if (bgEnts[i].lastSeen && bgEnts[i].dead && cg.time - bgEnts[i].lastSeen < 300
++            if (bgEnts[i].dead && BG_CanHit(&bgEnts[i], 300)
+                 && (!best || Distance(bgEnts[i].origin, cg.refdef.vieworg) < Distance(best->origin, cg.refdef.vieworg))) {
+                 best = &bgEnts[i];
+             }
+         }
+-        if (!best || (best->model = BG_Model(best->tiki, best->ref.hModel, 2)) < 0
+-            || !(k = BG_Caps(best, a, b, r, bone))) {
++        if (!best || (best->model = BG_Model(best->tiki, best->ref.hModel, 2)) < 0) {
++            for (int j = 0; j < BG_MAX_ENTS; ++j) {
++                const bgEnt_t &entry = bgEnts[j];
++                if (entry.lastSeen && (entry.dead || CG_Ragdoll_Has(entry.entityNum))) {
++                    cgi.Printf("corpse diagnostic: entity %d dead=%d age=%d body=%d ragdoll=%d\n",
++                               entry.entityNum, entry.dead, cg.time - entry.lastSeen, entry.body,
++                               CG_Ragdoll_Has(entry.entityNum));
++                }
++            }
+             cgi.Printf("goretest: no dead body in sight\n");
+             return;
+         }
+         best->numBones = bgModels[best->model].numBones;
++        if (!(k = BG_Caps(best, a, b, r, bone))) {
++            cgi.Printf("goretest: corpse %d has no posed geometry\n", best->entityNum);
++            return;
++        }
++        if (cgi.Argc() > 3 && !Q_stricmp(cgi.Argv(3), "aim")) {
++            // "goretest corpse <n> aim": only turns the view onto his n-th limb, for a real shot
++            vec3_t ang;
++            i = (n < 0 ? 0 : n) % k;
++            for (int j = 0; j < k; j++) {
++                if (Q_stristr(bgModels[best->model].names[bone[j]], cgi.Argv(2))) {
++                    i = j; // ("goretest corpse calf aim": by its bone's name)
++                    break;
++                }
++            }
++            VectorAdd(a[i], b[i], mid);
++            VectorScale(mid, 0.5f, mid);
++            VectorSubtract(mid, cg.refdef.vieworg, dir);
++            if (cgi.Argc() > 4) {
++                // "goretest corpse calf aim <calibre>": one round of that kind (BG_CALIBRE_*) into it
++                VectorNormalize(dir);
++                VectorMA(mid, -30, dir, start);
++                VectorMA(mid, 30, dir, far);
++                cgi.Printf("goretest: round %s into %s\n", cgi.Argv(4), bgModels[best->model].names[bone[i]]);
++                BG_Path(start, far, 50, atoi(cgi.Argv(4)));
++                return;
++            }
++            vectoangles(dir, ang);
++            cgi.Printf("goretest: aim at corpse %d limb %d of %d (%s, %.0f thick), %.0f away\n", best->entityNum, i, k, bgModels[best->model].names[bone[i]], 2 * r[i], VectorLength(dir));
++            cgi.SendClientCommand(va("face %f %f 0", AngleNormalize180(ang[0]), ang[1]));
++            return;
++        }
+         for (i = 0; i < (n < 1 ? 1 : n); i++) {
+             static int next;
+             int        j = (next++ * 5) % k;
+diff -ruN a/code/cgame/cg_consolecmds.c b/code/cgame/cg_consolecmds.c
+--- a/code/cgame/cg_consolecmds.c	2026-12-30 17:22:58.193171500 +0100
++++ b/code/cgame/cg_consolecmds.c	2026-12-30 17:23:28.690128100 +0100
+@@ -540,12 +540,14 @@
+     {"pushvote",               &CG_PushVote_f              },
+     {"callentryvote",          &CG_CallEntryVote_f         },
+     // Brutal gore
++    {"adsdump",                &CG_Ads_Dump_f                },
+     {"goretest",               &CG_BrutalGore_Test_f       },
+     {"handtest",               &CG_Ragdoll_HandTest_f      },
+     {"staggertest",            &CG_Ragdoll_StaggerTest_f   },
+     {"prone",                  &CG_Prone_f                 },
+     {"rd_deathanims",          &CG_Ragdoll_DumpDeathAnims_f},
+     {"organtest",              &CG_Ragdoll_OrganTest_f     },
++    {"rd_list",                &CG_Ragdoll_List_f          },
+ };
+ 
+ /*
+diff -ruN a/code/cgame/cg_gore.cpp b/code/cgame/cg_gore.cpp
+--- a/code/cgame/cg_gore.cpp	2026-12-30 17:22:58.187498900 +0100
++++ b/code/cgame/cg_gore.cpp	2026-12-30 17:23:28.696126700 +0100
+@@ -60,7 +60,7 @@
+ float METRES = 0.0254f;             // a model unit in metres (RTCW: an inch; Gore_SetUnits)
+ const float INCH = 0.0254f;         // an inch in metres, for sizes given in inches
+ const int MAX_MODELS = 64;
+-const int MAX_BODIES = 36;          // bodies and the pieces shot off them
++const int MAX_BODIES = 112;          // bodies and the pieces shot off them
+ const int MAX_BONES = 128;
+ 
+ // --------------------------------------------------------------------------- the .mds file
+@@ -3327,20 +3327,20 @@
+ }
+ 
+ static int Shoot( int body, const float *pose, const float point[3], const float dir[3],
+-				  float radiusIn, float radiusOut, float energy, bool small, goreShot_t *out );
++				  float radiusIn, float radiusOut, float energy, float harm, bool small, goreShot_t *out );
+ 
+ int Gore_Shot( int body, const float *pose, const float point[3], const float dir[3],
+-			   float radiusIn, float radiusOut, float energy, goreShot_t *out ) {
+-	return Shoot( body, pose, point, dir, radiusIn, radiusOut, energy, false, out );
++			   float radiusIn, float radiusOut, float energy, float harm, goreShot_t *out ) {
++	return Shoot( body, pose, point, dir, radiusIn, radiusOut, energy, harm, false, out );
+ }
+ 
+ int Gore_ShotSmall( int body, const float *pose, const float point[3], const float dir[3],
+-					float radius, float energy, goreShot_t *out ) {
+-	return Shoot( body, pose, point, dir, radius, radius, energy, true, out );
++					float radius, float energy, float harm, goreShot_t *out ) {
++	return Shoot( body, pose, point, dir, radius, radius, energy, harm, true, out );
+ }
+ 
+ static int Shoot( int body, const float *pose, const float point[3], const float dir[3],
+-				  float radiusIn, float radiusOut, float energy, bool small, goreShot_t *out ) {
++				  float radiusIn, float radiusOut, float energy, float harm, bool small, goreShot_t *out ) {
+ 	Body *b = GetBody( body );
+ 	Model *m = b ? GetModel( b->model ) : nullptr;
+ 	goreShot_t res;
+@@ -3420,8 +3420,8 @@
+ 		}
+ 	}
+ 	// what it did to the limb there: holes that miss each other by a finger never add up to a cut,
+-	// so the hits do. About eleven of a submachine gun's in the one place, five of a rifle's, two
+-	// loads of shot, one of a heavy gun's; a thigh takes half as many again.
++	// so the hits do (fgame/bg_ballistics.h: four of a rifle's in the one place, one of a heavy gun's,
++	// more of a submachine gun's than there are in a magazine or so); a thigh takes half as many again.
+ 	{
+ 		int in[256] = { 0 }, most = 0;
+ 		for ( int i : b->vb.removed ) {
+@@ -3432,7 +3432,7 @@
+ 		}
+ 		if ( most && most < (int)b->hurt.size() ) {
+ 			const Model::Slice &at = m->slices[most];
+-			const float much = ( small ? energy * 0.3f : energy * energy * 0.55f ) * ( at.cells > 260 ? 0.67f : 1.0f );
++			const float much = harm * ( at.cells > 260 ? 0.67f : 1.0f );
+ 			for ( int s = std::max( 1, most - 2 ); s <= most + 2 && s < (int)b->hurt.size(); s++ ) {
+ 				if ( m->slices[s].from == at.from ) {
+ 					b->hurt[s] += much;
+@@ -4246,6 +4246,21 @@
+ 	}
+ 	return n;
+ }
++
++int Gore_LostBones( int body, unsigned char *lost, int max ) {
++	Body *b = GetBody( body );
++	int n = 0;
++
++	memset( lost, 0, max );
++	if ( !b ) {
++		return 0;
++	}
++	for ( int i = 0; i < max && i < (int)b->lost.size(); i++ ) {
++		lost[i] = b->lost[i] ? 1 : 0;
++		n += lost[i];
++	}
++	return n;
++}
+ 
+ int Gore_Chop( int body, int from, int to, float t, float radius ) {
+ 	Body *b = GetBody( body );
+diff -ruN a/code/cgame/cg_gore.h b/code/cgame/cg_gore.h
+--- a/code/cgame/cg_gore.h	2026-12-30 17:22:58.194171500 +0100
++++ b/code/cgame/cg_gore.h	2026-12-30 17:23:28.697128400 +0100
+@@ -112,11 +112,12 @@
+ 
+ // a bullet through body at point along dir (both in the pose it was drawn in)
+ int         Gore_Shot( int body, const float *pose, const float point[3], const float dir[3],
+-					   float radiusIn, float radiusOut, float energy, goreShot_t *out );
++					   float radiusIn, float radiusOut, float energy, float harm, goreShot_t *out );
+ 
+-// as Gore_Shot, a pistol's or submachine gun's round: through bones as well, but it never comes out
++// (harm: its share of taking the limb off there, at 1; energy: metres of flesh it goes through)
++// as Gore_Shot, a small round (shot, a .22): through bones as well, but it never comes out
+ int         Gore_ShotSmall( int body, const float *pose, const float point[3], const float dir[3],
+-							float radius, float energy, goreShot_t *out );
++							float radius, float energy, float harm, goreShot_t *out );
+ 
+ // A blast from origin (the pose's space): flesh torn off him round the one place it caught him, ragged,
+ // up to depth (metres) deep, with a few splinters close by, and never the bones under it. Cells taken;
+@@ -152,6 +153,9 @@
+ // Gore_Sever to take them off. How many.
+ int         Gore_WeakLimbs( int body );
+ 
++// which bones went with what was cut off him (1: gone), up to max. How many are gone.
++int         Gore_LostBones( int body, unsigned char *lost, int max );
++
+ // Points on the skin at the edge of what has been torn or shot out of him (rest pose), the way out
+ // of him there, and none nearer another than it must be: up to max, those with the wound above them
+ // (the way gravity pulls, model space) before the others. For blood to run from (Gore_Bleed).
+diff -ruN a/code/cgame/cg_local.h b/code/cgame/cg_local.h
+--- a/code/cgame/cg_local.h	2026-12-30 17:22:58.187498900 +0100
++++ b/code/cgame/cg_local.h	2026-12-30 17:23:28.702119300 +0100
+@@ -394,6 +394,7 @@
+         int        matchEndTime;
+         int        serverLagTime;
+         gametype_t gametype;
++        qboolean   brutal; // Brutally MoHAA: one player's game, or co-op with g_brutalCoop
+         int        dmflags;
+         int        teamflags;
+         int        fraglimit;
+@@ -886,6 +887,7 @@
+     //
+     // cg_brutalgore.cpp (voxel gore and blood runs)
+     void CG_BrutalGore_Init(void);
++    qboolean CG_BrutalGore_MeshBounds(dtiki_t *tiki, int entityNum, vec3_t mins, vec3_t maxs);
+     void CG_BrutalGore_Clear(void);
+     void CG_BrutalGore_Shutdown(void);
+     void CG_BrutalGore_ParseHit(void);
+@@ -897,6 +899,7 @@
+     void  CG_Ads_Update(void);
+     float CG_Ads_Fraction(void);
+     float CG_Ads_Fov(float fov);
++    void  CG_Ads_Dump_f(void);
+     void  CG_Ads_PlaceArms(refEntity_t *arms);
+ 
+     // cg_playerbody.cpp: the player's own body, seen when he looks down
+@@ -938,6 +941,7 @@
+     void CG_Ragdoll_StaggerTest_f(void);
+     void CG_Ragdoll_DumpDeathAnims_f(void);
+     void CG_Ragdoll_OrganTest_f(void);
++    void CG_Ragdoll_List_f(void);
+     void CG_Ragdoll_HandTest_f(void);
+     void CG_Prone_f(void);
+     void CG_WarCrime_Add(const char *what);
+diff -ruN a/code/cgame/cg_modelanim.c b/code/cgame/cg_modelanim.c
+--- a/code/cgame/cg_modelanim.c	2026-12-30 17:22:58.188499400 +0100
++++ b/code/cgame/cg_modelanim.c	2026-12-30 17:23:28.703119300 +0100
+@@ -988,6 +988,32 @@
+ CG_ModelAnim
+ ===============
+ */
++/*
++===============
++CG_CoopInMyPlace
++
++Brutally MoHAA, co-op: in the missions' trucks, boats and planes all the players sit in the one seat
++there is. The friend in the player's own place, and what he holds, isn't drawn: he'd fill the view.
++===============
++*/
++static qboolean CG_CoopInMyPlace(const centity_t *cent)
++{
++    const entityState_t *s = &cent->currentState;
++    vec3_t               d;
++
++    if (!cgs.brutal || cgs.gametype == GT_SINGLE_PLAYER || !cg.snap) {
++        return qfalse;
++    }
++    if (s->parent >= 0 && s->parent < cgs.maxclients) {
++        s = &cg_entities[s->parent].currentState;
++    }
++    if (s->number >= cgs.maxclients || s->number == cg.snap->ps.clientNum || s->eType != ET_PLAYER || (s->eFlags & EF_DEAD)) {
++        return qfalse;
++    }
++    VectorSubtract(cg_entities[s->number].lerpOrigin, cg.predicted_player_state.origin, d);
++    return d[0] * d[0] + d[1] * d[1] < 24 * 24 && fabs(d[2]) < 60 ? qtrue : qfalse;
++}
++
+ void CG_ModelAnim(centity_t *cent, qboolean bDoShaderTime)
+ {
+     entityState_t *s1;
+@@ -999,6 +1025,10 @@
+     int            iAnimFlags;
+     qboolean       bThirdPerson = qfalse;
+ 
++    if (CG_CoopInMyPlace(cent)) {
++        return;
++    }
++
+     s1 = &cent->currentState;
+ 
+     bThirdPerson |= cg_3rd_person->integer ? qtrue : qfalse;
+@@ -1500,6 +1530,16 @@
+                 }
+             }
+ 
++            // Keep the hand surface that crosses the sight out of the HD BAR's ADS view.
++            if (cg.snap->ps.activeItems[1] >= 0 && CG_Ads_Fraction() > 0.5f
++                && cgi.Cvar_Get("cg_adsHrrtm", "0", 0)->integer
++                && !Q_stricmp(CG_ConfigString(CS_WEAPONS + cg.snap->ps.activeItems[1]), "BAR")) {
++                const int surface = cgi.Surface_NameToNum(model.tiki, "triggerhand");
++                if (surface >= 0) {
++                    model.surfaces[surface] |= MDL_SURFACE_NODRAW;
++                }
++            }
++
+             if (!(s1->eFlags & EF_CLIMBWALL)) {
+                 // when the player is not climbing ladders show the entity
+                 model.renderfx |= RF_DEPTHHACK;
+diff -ruN a/code/cgame/cg_parsemsg.cpp b/code/cgame/cg_parsemsg.cpp
+--- a/code/cgame/cg_parsemsg.cpp	2026-12-30 17:22:58.196171400 +0100
++++ b/code/cgame/cg_parsemsg.cpp	2026-12-30 17:23:28.704128400 +0100
+@@ -1033,7 +1033,7 @@
+ 
+     // Brutally MoHAA: the blast throws the ragdolls and the living bodies near it (in single player
+     // the server tells of every blast that does damage itself, CGM_BRUTAL_GORE_BLAST)
+-    if (cgs.gametype != GT_SINGLE_PLAYER) {
++    if (!cgs.brutal) {
+         int kind = 0;
+         if (cg_protocol >= protocol_e::PROTOCOL_MOHTA_MIN) {
+             kind = iType == CGM_EXPLOSION_EFFECT_2   ? 1
+diff -ruN a/code/cgame/cg_physitem.cpp b/code/cgame/cg_physitem.cpp
+--- a/code/cgame/cg_physitem.cpp	2026-12-30 17:22:58.197171500 +0100
++++ b/code/cgame/cg_physitem.cpp	2026-12-30 17:23:28.705127200 +0100
+@@ -336,7 +336,7 @@
+     physItem_t          *it;
+ 
+     if (!(s1->eFlags & EF_LOOSE_ITEM) || (s1->eType != ET_ITEM && s1->eType != ET_MODELANIM)
+-        || s1->parent != ENTITYNUM_NONE || (s1->renderfx & RF_DONTDRAW) || cgs.gametype != GT_SINGLE_PLAYER
++        || s1->parent != ENTITYNUM_NONE || (s1->renderfx & RF_DONTDRAW) || !cgs.brutal
+         || !CG_Physics_Ready() || !model->tiki) {
+         return;
+     }
+diff -ruN a/code/cgame/cg_ragdoll.cpp b/code/cgame/cg_ragdoll.cpp
+--- a/code/cgame/cg_ragdoll.cpp	2026-12-30 17:22:58.199171400 +0100
++++ b/code/cgame/cg_ragdoll.cpp	2026-12-30 17:23:28.712119600 +0100
+@@ -61,7 +61,7 @@
+ #include "../hitreact/hitreact.h"
+ #include "cg_hitreact.h"
+ 
+-#define RD_MAX_RAGDOLLS  32
++#define RD_MAX_RAGDOLLS  96
+ #define RD_MAX_BONES     160
+ #define RD_NAME_LEN      64
+ #define RD_HEAD_LEN      9.0f    // inches: the head bone to the top of the skull
+@@ -70,8 +70,15 @@
+ #define RD_PENDING       16
+ #define RD_PENDING_MS    200     // a hit this long before the death counts as the one that killed
+ #define RD_FRESH_MS      1000    // seen alive this recently: he's just died (else he's been dead a while)
+-#define RD_LOST_MS       60000   // a body out of view this long gives its physics back
+ #define RD_REUSE_DIST    96.0f   // a body back in view within this of where it lay is the same one
++#define RD_REUSE_DEAD    512.0f  // the same, dead then and now: a blast out of sight can have moved him on the server
++#define RD_CORPSE_KNOCK  0.4f    // of a bullet's push, once he lies there limp
++#define RD_SHOVE_REACH   20.0f   // walking into the dead: this near (inches, level) to a part,
++#define RD_SHOVE_SHARE   0.55f   // it is pushed along at this much of the walker's speed,
++#define RD_SHOVE_SPEED   80.0f   // at most this fast (inches/s),
++#define RD_VEHICLE_SHARE 0.7f    // under a truck or a tank: at this much of its speed (it passes over),
++#define RD_VEHICLE_UP    26.0f   // parts lying up to this high above its wheels (not those in its bed),
++#define RD_SHOVE_ACCEL   2000.0f // brought up to it this quickly (inches/s^2)
+ #define RD_NECK_SHARE    0.75f   // of the head's turn against the chest, taken at the foot of the neck
+ #define RD_LIVING_KNOCK  0.25f   // a man alive braces against a bullet: a jolt he rocks with, not a throw
+ #define RD_LIVING_LOST_MS 1000   // a living body out of view this long goes back to his animation
+@@ -173,6 +180,8 @@
+     // a flinch (cg_ragdollFlinchHits): alive, a moment in the physics
+     bool flinch;
+     int  flinchStart;
++
++    int  lostSegs; // bits: the segments cut off him (CG_Ragdoll_LoseBones)
+ } ragdoll_t;
+ 
+ typedef struct {
+@@ -297,8 +306,31 @@
+     }
+ }
+ 
++// the bones, from the world into his model's space as it's drawn, onto his skeleton
++static void RD_PutPose(const ragdoll_t *rd, refEntity_t *model)
++{
++    float *o = rdBones;
++
++    for (int i = 0; i < rd->numBones; i++, o += 12) {
++        vec3_t rel;
++        for (int k = 0; k < 3; k++) {
++            RD_ToModel(model, rd->boneAxis[i][k], o + k * 3);
++        }
++        VectorSubtract(rd->bonePos[i], model->origin, rel);
++        RD_ToModel(model, rel, o + 9);
++    }
++    cgi.TIKI_SetRagdollPose(rd->tiki, rd->entityNum, model->scale, rdBones, rd->numBones);
++    // light him where he lies, not where he stood
++    RD_LightingOrigin(rd, model);
++}
++
++static cvar_t *cg_ragdollShove;
++
+ static void RD_Cvars(void)
+ {
++    if (!cg_ragdollShove) {
++        cg_ragdollShove = cgi.Cvar_Get("cg_ragdollShove", "1", CVAR_ARCHIVE);
++    }
+     if (cg_ragdolls) {
+         return;
+     }
+@@ -1133,6 +1165,7 @@
+     rd->scale     = model->scale;
+     rd->startTime = cg.time;
+     rd->lastSeen  = cg.time;
++    rd->lostSegs  = 0;
+     memcpy(rd->boneAxis, rd->bone0Axis, sizeof(rd->boneAxis));
+     memcpy(rd->bonePos, rd->bone0Pos, sizeof(rd->bonePos));
+ 
+@@ -1388,6 +1421,200 @@
+ 
+ /*
+ =================
++RD_Shove
++
++People walking into the dead push them: whatever part of a body a walker's legs meet is brought
++up towards part of his speed. (The game's own characters aren't in the physics, so nothing ever
++moved a corpse but a blast.) A standing man pushes nothing.
++=================
++*/
++static void RD_ShoveBy(int walker, const vec3_t origin, const vec3_t velocity)
++{
++    vec3_t way = {velocity[0], velocity[1], 0};
++    float  speed = VectorNormalize(way);
++
++    if (speed < RD_In(30.0f)) {
++        return;
++    }
++    speed *= RD_SHOVE_SHARE;
++    speed = speed > RD_In(RD_SHOVE_SPEED) ? RD_In(RD_SHOVE_SPEED) : speed;
++    for (int i = 0; i < RD_MAX_RAGDOLLS; i++) {
++        ragdoll_t *rd = &rdPool[i];
++        vec3_t     hips;
++
++        if (!rd->inUse || rd->living || rd->entityNum == walker || !rd->hb.phys) {
++            continue;
++        }
++        HR_GetPoint(&rd->hb, HR_P_PELVIS, hips);
++        if (Distance(hips, origin) > RD_In(90.0f)) {
++            continue;
++        }
++        for (int j = 0; j < rd->hb.numParts; j++) {
++            vec3_t at, d, v, lib, zero = {0, 0, 0}, libZero;
++            float  dist;
++
++            HR_GetPart(&rd->hb, j, at, NULL);
++            VectorSubtract(at, origin, d);
++            if (d[2] < RD_In(-8.0f) || d[2] > RD_In(36.0f)) {
++                continue;
++            }
++            d[2] = 0;
++            dist = VectorNormalize(d);
++            if (dist > RD_In(RD_SHOVE_REACH) || DotProduct(d, way) < 0) {
++                continue; // (out of reach, or behind him)
++            }
++            VectorScale(way, 0.75f, v);
++            VectorMA(v, 0.25f, d, v); // (a little aside, off his path)
++            VectorNormalize(v);
++            VectorScale(v, speed, v);
++            HR_PointToLib(v, lib);
++            HR_PointToLib(zero, libZero);
++            VectorSubtract(lib, libZero, lib);
++            HRP_RagdollShove(rd->hb.phys, j, lib, RD_SHOVE_ACCEL * cg.frametime * 0.001f);
++        }
++    }
++}
++
++/*
++=================
++RD_VehicleBy
++
++Trucks, jeeps and tanks: many have no brush model of their own, and the box the server moves them
++about with is a good deal smaller than they are, so they drove through the dead. Whatever part of a
++body lies low within the vehicle's outline is taken along, and squeezed out to the nearer side.
++=================
++*/
++static bool RD_VehicleBox(const entityState_t *s, vec3_t mins, vec3_t maxs)
++{
++    static struct {
++        dtiki_t *tiki;
++        bool     ok;
++        vec3_t   mins, maxs;
++    } boxes[16];
++    static int next;
++    dtiki_t   *tiki = cgi.R_Model_GetHandle(cgs.model_draw[s->modelindex]);
++    int        i;
++
++    if (!tiki) {
++        return false;
++    }
++    for (i = 0; i < 16 && boxes[i].tiki != tiki; i++) {}
++    if (i == 16) {
++        i             = next;
++        next          = (next + 1) % 16;
++        boxes[i].tiki = tiki;
++        boxes[i].ok   = CG_BrutalGore_MeshBounds(tiki, s->number, boxes[i].mins, boxes[i].maxs) == qtrue;
++        if (cg_ragdollDebug->integer) {
++            cgi.Printf("ragdolls: vehicle %d box %.0f %.0f %.0f to %.0f %.0f %.0f\n", s->number, boxes[i].mins[0], boxes[i].mins[1],
++                       boxes[i].mins[2], boxes[i].maxs[0], boxes[i].maxs[1], boxes[i].maxs[2]);
++        }
++    }
++    VectorScale(boxes[i].mins, s->scale, mins);
++    VectorScale(boxes[i].maxs, s->scale, maxs);
++    return boxes[i].ok;
++}
++
++static void RD_VehicleBy(const entityState_t *s)
++{
++    static struct {
++        vec3_t origin;
++        int    time;
++    } was[MAX_GENTITIES];
++    centity_t *cent = &cg_entities[s->number];
++    vec3_t     mins, maxs, axis[3], move, lib, zero = {0, 0, 0}, libZero;
++    float      speed, reach, dt;
++    int        before = was[s->number].time;
++
++    if (!cent->currentValid || s->modelindex < 1 || !cgs.model_draw[s->modelindex]) {
++        return;
++    }
++    CG_CalcEntityLerpPositions(cent);
++    VectorSubtract(cent->lerpOrigin, was[s->number].origin, move);
++    VectorCopy(cent->lerpOrigin, was[s->number].origin);
++    was[s->number].time = cg.time;
++    dt                  = (cg.time - before) * 0.001f;
++    if (!before || dt <= 0 || dt > 0.2f) {
++        return;
++    }
++    VectorScale(move, 1.0f / dt, move);
++    move[2] = 0;
++    speed   = VectorLength(move);
++    if (speed < RD_In(20.0f) || speed > RD_In(2000.0f)) {
++        return; // (standing, or put somewhere else)
++    }
++    if (!RD_VehicleBox(s, mins, maxs)) {
++        return;
++    }
++    reach = fmaxf(fmaxf(fabsf(mins[0]), maxs[0]), fmaxf(fabsf(mins[1]), maxs[1])) * 1.5f + RD_In(60.0f);
++    AnglesToAxis(cent->lerpAngles, axis);
++    HR_PointToLib(zero, libZero);
++    for (int i = 0; i < RD_MAX_RAGDOLLS; i++) {
++        ragdoll_t *rd = &rdPool[i];
++        vec3_t     hips;
++        int        pushed = 0;
++
++        if (!rd->inUse || rd->living || !rd->hb.phys) {
++            continue;
++        }
++        HR_GetPoint(&rd->hb, HR_P_PELVIS, hips);
++        if (Distance(hips, cent->lerpOrigin) > reach) {
++            continue;
++        }
++        for (int j = 0; j < rd->hb.numParts; j++) {
++            vec3_t at, d, v;
++            float  x, y, z;
++
++            HR_GetPart(&rd->hb, j, at, NULL);
++            VectorSubtract(at, cent->lerpOrigin, d);
++            x = DotProduct(d, axis[0]);
++            y = DotProduct(d, axis[1]);
++            z = DotProduct(d, axis[2]);
++            if (x < mins[0] || x > maxs[0] || y < mins[1] || y > maxs[1] || z < mins[2] - RD_In(8.0f)
++                || z > mins[2] + RD_In(RD_VEHICLE_UP)) {
++                continue;
++            }
++            VectorScale(move, RD_VEHICLE_SHARE, v);
++            VectorMA(v, (y < 0 ? -0.25f : 0.25f) * speed, axis[1], v);
++            HR_PointToLib(v, lib);
++            VectorSubtract(lib, libZero, lib);
++            HRP_RagdollShove(rd->hb.phys, j, lib, 2 * RD_SHOVE_ACCEL * cg.frametime * 0.001f);
++            pushed++;
++        }
++        if (pushed && cg_ragdollDebug->integer) {
++            cgi.Printf("ragdolls: vehicle %d (%.0f/s, %.0f x %.0f) pushes %d parts of body %d\n", s->number, speed,
++                       maxs[0] - mins[0], maxs[1] - mins[1], pushed, rd->entityNum);
++        }
++    }
++}
++
++static void RD_Shove(void)
++{
++    if (!cg_ragdollShove->integer || !cg.snap || cg.frametime <= 0 || cg.frametime > 200) {
++        return;
++    }
++    if (cg.predicted_player_state.stats[STAT_HEALTH] > 0 && cg.predicted_player_state.pm_type == PM_NORMAL) {
++        RD_ShoveBy(cg.snap->ps.clientNum, cg.predicted_player_state.origin, cg.predicted_player_state.velocity);
++    }
++    for (int i = 0; i < cg.snap->numEntities; i++) {
++        const entityState_t *s = &cg.snap->entities[i];
++        const rdTrack_t     *t;
++
++        if (s->number < 0 || s->number >= MAX_GENTITIES || s->number == cg.snap->ps.clientNum || (s->eFlags & EF_DEAD)) {
++            continue;
++        }
++        if (s->eType == ET_VEHICLE) {
++            RD_VehicleBy(s);
++            continue;
++        }
++        t = &rdTrack[s->number]; // (people drawn alive a moment ago, and how they were moving)
++        if (t->time && cg.time >= t->time && cg.time - t->time < 200) {
++            RD_ShoveBy(s->number, t->origin, t->vel);
++        }
++    }
++}
++
++/*
++=================
+ CG_Ragdoll_Frame
+ 
+ Before the physics steps: the clock, and bodies given back
+@@ -1407,7 +1634,7 @@
+             continue;
+         }
+         cent = &cg_entities[rd->entityNum];
+-        if (cg.time < rd->lastSeen || cg.time - rd->lastSeen > (rd->living ? RD_LIVING_LOST_MS : RD_LOST_MS)) {
++        if (cg.time < rd->lastSeen || (rd->living && cg.time - rd->lastSeen > RD_LIVING_LOST_MS)) {
+             RD_Free(rd); // long out of view (or time went back: a new map, a load)
+         } else if (cent->currentValid && !(cent->currentState.eFlags & EF_DEAD) && !rd->living) {
+             RD_Free(rd); // alive again (a player respawned), or someone else has his number
+@@ -1415,6 +1642,7 @@
+             RD_Free(rd); // (the living ragdolls turned off: back to his animation)
+         }
+     }
++    RD_Shove();
+ }
+ 
+ // a host direction into the library's frame
+@@ -2716,10 +2944,13 @@
+         // again there, he jumped to it)
+         VectorCopy(cent->lerpOrigin, rd->deathOrigin);
+     }
+-    if (rd && (rd->tiki != model->tiki || Distance(rd->deathOrigin, cent->lerpOrigin) > RD_In(RD_REUSE_DIST))) {
++    if (rd && (rd->tiki != model->tiki || Distance(rd->deathOrigin, cent->lerpOrigin) > RD_In(RD_REUSE_DEAD))) {
+         RD_Free(rd); // someone else under his number
+         rd = NULL;
+     }
++    if (rd) {
++        VectorCopy(cent->lerpOrigin, rd->deathOrigin);
++    }
+ 
+     if (!rd) {
+         bool fresh;
+@@ -2746,24 +2977,75 @@
+         RD_DeathAnimSample(rd, model); // (the ragdoll's pose goes back on just below)
+     }
+ 
+-    // the bones, from the world into his model's space as it's drawn this frame
+-    o = rdBones;
+-    for (int i = 0; i < rd->numBones; i++, o += 12) {
+-        vec3_t rel;
+-        for (int k = 0; k < 3; k++) {
+-            RD_ToModel(model, rd->boneAxis[i][k], o + k * 3);
+-        }
+-        VectorSubtract(rd->bonePos[i], model->origin, rel);
+-        RD_ToModel(model, rel, o + 9);
++    RD_PutPose(rd, model);
++
++    return qtrue;
++}
++
++qboolean CG_Ragdoll_Hips(int entityNum, vec3_t out)
++{
++    const ragdoll_t *rd = RD_Find(entityNum);
++
++    if (!rd) {
++        return qfalse;
+     }
+-    cgi.TIKI_SetRagdollPose(model->tiki, num, model->scale, rdBones, rd->numBones);
++    HR_GetPoint(&rd->hb, HR_P_PELVIS, out);
++    return qtrue;
++}
+ 
+-    // light him where he lies, not where he stood
+-    RD_LightingOrigin(rd, model);
++qboolean CG_Ragdoll_Repose(int entityNum, refEntity_t *model)
++{
++    ragdoll_t *rd = RD_Find(entityNum);
+ 
++    if (!rd || rd->living || rd->tiki != model->tiki) {
++        return qfalse;
++    }
++    RD_PutPose(rd, model);
+     return qtrue;
+ }
+ 
++void CG_Ragdoll_LoseBones(int entityNum, const unsigned char *lost, int numBones)
++{
++    ragdoll_t *rd = RD_Find(entityNum);
++
++    if (!rd || rd->living || !rd->hb.phys || numBones != rd->numBones) {
++        return;
++    }
++    for (int s = HR_S_TORSO + 1; s < HR_S_COUNT; s++) {
++        int bone = rd->segKeyBone[s];
++        if (s == HR_S_CHEST || !rd->hb.segValid[s] || bone < 0 || !lost[bone] || (rd->lostSegs & (1 << s))) {
++            continue;
++        }
++        rd->lostSegs |= 1 << s;
++        // (a segment without a part of its own turns with its parent's)
++        if (rd->hb.partSeg[rd->hb.segPart[s]] == s) {
++            HRP_RagdollLosePart(rd->hb.phys, rd->hb.segPart[s]);
++            if (cg_ragdollDebug->integer) {
++                cgi.Printf("ragdolls: body %d lost segment %d\n", entityNum, s);
++            }
++        }
++    }
++}
++
++// "rd_list" (test aid): every body in the physics
++void CG_Ragdoll_List_f(void)
++{
++    for (int i = 0; i < RD_MAX_RAGDOLLS; i++) {
++        ragdoll_t *rd = &rdPool[i];
++        vec3_t     hips, head;
++
++        if (!rd->inUse) {
++            continue;
++        }
++        HR_GetPoint(&rd->hb, HR_P_PELVIS, hips);
++        HR_GetPoint(&rd->hb, HR_P_HEAD, head);
++        cgi.Printf("rd_list: body %d %s %s, age %d, drawn %d ms ago, in snapshot %d, lost %x, hips %.2f %.2f %.2f, head %.2f %.2f %.2f, server %.0f %.0f %.0f\n",
++                   rd->entityNum, rd->living ? "living" : "dead", HRP_RagdollAwake(rd->hb.phys) ? "awake" : "asleep",
++                   cg.time - rd->startTime, cg.time - rd->lastSeen, cg_entities[rd->entityNum].currentValid ? 1 : 0, rd->lostSegs,
++                   hips[0], hips[1], hips[2], head[0], head[1], head[2], rd->deathOrigin[0], rd->deathOrigin[1], rd->deathOrigin[2]);
++    }
++}
++
+ qboolean CG_Ragdoll_Has(int entityNum)
+ {
+     return RD_Find(entityNum) ? qtrue : qfalse;
+@@ -2811,9 +3093,14 @@
+         return;
+     }
+     if (rd) {
+-        if (rd->hb.settled && speed < RD_In(400.0f)) {
+-            return; // stopped for good: a bullet doesn't move it, a blast does
++        // (down and limp, asleep or awake, a round jolts him: at the full push a burst sent him skating)
++        if (!rd->animDeath && !rd->hb.active && speed < RD_In(400.0f)) {
++            VectorScale(vel, RD_CORPSE_KNOCK, vel);
++        }
++        if (rd->hb.asleep && cg_ragdollDebug->integer) {
++            cgi.Printf("ragdolls: sleeping body %d woken by impact\n", entityNum);
+         }
++        rd->hb.settled = 0;
+         if (rd->hb.active && rd->hb.eu == HR_EU_STAGGER && speed < RD_In(400.0f)) {
+             VectorScale(vel, 0.4f, vel); // dying on his feet: shoved, still fighting for them
+         }
+@@ -2919,7 +3206,7 @@
+ 
+ Brutally MoHAA: the server's bullet-hit message (CGM_BRUTAL_GORE_HIT, cg_brutalgore.cpp) feeds
+ the bodies too. The round's push by its damage: a pistol's 30 or so about 195 in/s, a rifle's 100
+-300 in/s, kept under the 400 in/s that moves a settled corpse (only blasts do that).
++300 in/s, kept under the 400 in/s a blast starts at.
+ =================
+ */
+ void CG_Ragdoll_BulletHit(int entityNum, const vec3_t point, const vec3_t dir, int damage)
+diff -ruN a/code/cgame/cg_ragdoll.h b/code/cgame/cg_ragdoll.h
+--- a/code/cgame/cg_ragdoll.h	2026-12-30 17:22:58.199171400 +0100
++++ b/code/cgame/cg_ragdoll.h	2026-12-30 17:23:28.713128000 +0100
+@@ -64,6 +64,16 @@
+     // this entity is drawn as a ragdoll
+     qboolean CG_Ragdoll_Has(int entityNum);
+ 
++    // a dead body not drawn lately: its bones as the physics has them now put on its skeleton, for
++    // this model (as it was last drawn). qfalse: it isn't a ragdoll
++    qboolean CG_Ragdoll_Repose(int entityNum, refEntity_t *model);
++
++    // where his ragdoll's hips are now. qfalse: he has none
++    qboolean CG_Ragdoll_Hips(int entityNum, vec3_t out);
++
++    // the bones cut off him (1: gone): what turned with them no longer touches anything
++    void CG_Ragdoll_LoseBones(int entityNum, const unsigned char *lost, int numBones);
++
+     // A bullet at point, travelling along dir at speed (units/s), knocks the body about (if it
+     // is a ragdoll); before the body becomes one (the shot that kills), the hit is kept for a
+     // moment and used when it does. Host (MoHAA) space.
+diff -ruN a/code/cgame/cg_servercmds.c b/code/cgame/cg_servercmds.c
+--- a/code/cgame/cg_servercmds.c	2026-12-30 17:22:58.200171500 +0100
++++ b/code/cgame/cg_servercmds.c	2026-12-30 17:23:28.713128000 +0100
+@@ -133,6 +133,7 @@
+ 
+     info           = CG_ConfigString(CS_SERVERINFO);
+     cgs.gametype   = atoi(Info_ValueForKey(info, "g_gametype"));
++    cgs.brutal     = (cgs.gametype == GT_SINGLE_PLAYER || atoi(Info_ValueForKey(info, "g_brutalCoop"))) ? qtrue : qfalse;
+     cgs.dmflags    = atoi(Info_ValueForKey(info, "dmflags"));
+     cgs.teamflags  = atoi(Info_ValueForKey(info, "teamflags"));
+     cgs.fraglimit  = atoi(Info_ValueForKey(info, "fraglimit"));
+diff -ruN a/code/cgame/cg_xray.cpp b/code/cgame/cg_xray.cpp
+--- a/code/cgame/cg_xray.cpp	2026-12-30 17:22:58.204808400 +0100
++++ b/code/cgame/cg_xray.cpp	2026-12-30 17:23:28.723632800 +0100
+@@ -238,7 +238,7 @@
+     for (i = 0; i < groups; i++) { // from the back
+         for (k = i + 1; k < groups; k++) {
+             if (g[k].z < g[i].z) {
+-                __typeof__(g[0]) t = g[i];
++                const auto t        = g[i];
+                 g[i]                = g[k];
+                 g[k]                = t;
+             }
+@@ -1336,6 +1336,11 @@
+     if (xr.phase == XR_OFF) {
+         return;
+     }
++    if (xr.total == 0 && cgi.Cvar_Get("developer", "0", 0)->integer) {
++        cgi.Printf("Brutal Assault killcam: rendering %s camera for actor %d\n",
++                   xr.rocket ? "rocket" : "sniper", xr.entityNum);
++    }
++
+     now       = cgi.Milliseconds();
+     dt        = (now - xr.lastMs) * 0.001f;
+     xr.lastMs = now;
+diff -ruN a/code/client/cl_keys.cpp b/code/client/cl_keys.cpp
+--- a/code/client/cl_keys.cpp	2026-12-30 17:22:58.209376400 +0100
++++ b/code/client/cl_keys.cpp	2026-12-30 17:23:28.734631300 +0100
+@@ -993,7 +993,7 @@
+ ===================
+ Key_BrutalKeys_f
+ 
+-Brutally MoHAA: F uses, Q and E lean, X holsters. The game's default.cfg has use on E, holster on Q
++Brutally MoHAA: F uses, Q and E lean, X holsters, V strikes. The game's default.cfg has use on E, holster on Q
+ and nothing on F and X. Run after default.cfg, and once over the player's own config: only the keys that
+ still do what default.cfg gave them are changed, so a key he chose himself stays his.
+ ===================
+@@ -1003,7 +1003,7 @@
+     cvar_t    *done  = Cvar_Get("cl_brutalKeys", "0", CVAR_ARCHIVE);
+     const bool force = !Q_stricmp(Cmd_Argv(1), "default");
+ 
+-    if (!force && done->integer >= 3) {
++    if (!force && done->integer >= 4) {
+         return;
+     }
+ 
+@@ -1028,8 +1028,13 @@
+         Key_SetBinding(Key_StringToKeynum("z"), "prone");
+     }
+ 
++    // (4) striking with the gun on V: the right button, which did it, aims. V has multiplayer's quick messages
++    if (Key_IsBoundTo("v", "") || Key_IsBoundTo("v", "instamsg_main")) {
++        Key_SetBinding(Key_StringToKeynum("v"), "bash");
++    }
++
+     if (!force) {
+-        Cvar_Set("cl_brutalKeys", "3");
++        Cvar_Set("cl_brutalKeys", "4");
+     }
+ }
+ 
+@@ -1166,6 +1171,16 @@
+         }
+         return;
+     }
++
++    // The key bound to toggleconsole (Insert) works like the console key: in the game, in a menu,
++    // and with the console open, when keys otherwise go to the console's own input line.
++    if (key >= K_COMMAND && !keys[K_SHIFT].down && keys[key].binding && !Q_stricmp(keys[key].binding, "toggleconsole")
++        && !UI_BindActive()) {
++        if (down && keys[key].repeats == 1) {
++            UI_ToggleConsole();
++        }
++        return;
++    }
+ 
+     if (down) {
+         if (alt_down && key != K_ALT && key != K_INS) {
+diff -ruN a/code/client/cl_ui.cpp b/code/client/cl_ui.cpp
+--- a/code/client/cl_ui.cpp	2026-12-30 17:22:58.210376300 +0100
++++ b/code/client/cl_ui.cpp	2026-12-30 17:23:28.736638900 +0100
+@@ -5344,6 +5344,7 @@
+     Cmd_AddCommand("ui_loadconsolepos", LoadConsoleRectangle);
+     Cmd_AddCommand("ui_testlist", UI_TestListCtrl_f);
+     Cmd_AddCommand("clear", UI_ClearConsole_f);
++    Cmd_AddCommand("toggleconsole", UI_ToggleConsole);
+     Cmd_AddCommand("ui_hud", UI_Hud_f);
+     Cmd_AddCommand("ui_resetcvars", UI_ResetCvars);
+     Cmd_AddCommand("ui_checkrestart", UI_CheckRestart);
+diff -ruN a/code/corepp/listener.cpp b/code/corepp/listener.cpp
+--- a/code/corepp/listener.cpp	2026-12-30 17:22:58.242640400 +0100
++++ b/code/corepp/listener.cpp	2026-12-30 17:23:28.773986100 +0100
+@@ -34,6 +34,7 @@
+ #endif
+ 
+ #if defined(GAME_DLL)
++#    include "../fgame/gamecvars.h"
+ 
+ #    include "../fgame/player.h"
+ #    include "../fgame/consoleevent.h"
+@@ -4806,6 +4807,16 @@
+ {
+     ScriptVariable returnValue;
+ 
++#if defined(GAME_DLL)
++    // CorpseStay (in the HRRTM pack) hides a dead man once his death animation is over and stands an
++    // actor with its AI off, frozen in that pose, in his place: his ragdoll went with him. The game
++    // keeps the dead itself (g_keepcorpses, Actor::AddToBodyQue), so the stand-in isn't made.
++    if (g_keepcorpses && g_keepcorpses->integer && ev->NumArgs() > 0
++        && !str::icmp(ev->GetString(1), "corpsestay/crpsty_sp_deathhandler.scr")) {
++        return;
++    }
++#endif
++
+     ExecuteScriptInternal(ev, returnValue);
+ }
+ 
+diff -ruN a/code/fgame/actor.cpp b/code/fgame/actor.cpp
+--- a/code/fgame/actor.cpp	2026-12-30 17:22:58.054330400 +0100
++++ b/code/fgame/actor.cpp	2026-12-30 17:23:28.785992600 +0100
+@@ -7544,6 +7544,11 @@
+ {
+     int iNewCurrentHistory;
+ 
++    if (IsCorpseStandIn()) {
++        BecomeRealCorpse();
++        return;
++    }
++
+     if (!g_ai->integer) {
+         // AI is disabled
+         return;
+@@ -11263,7 +11268,7 @@
+     channelNum = ev->GetInteger(1);
+     sfxName    = ev->GetString(2);
+ 
+-    if (gi.S_IsSoundPlaying(channelNum, sfxName)) {
++    if (!G_BRUTAL_COOP() && gi.S_IsSoundPlaying(channelNum, sfxName)) {
+         Event event(EV_SoundDone);
+         event.AddInteger(channelNum);
+         event.AddString(sfxName);
+@@ -11943,6 +11948,34 @@
+ }
+ 
+ /*
++===============
++Actor::IsCorpseStandIn
++
++A game saved before CorpseStay was switched off (Listener::ExecuteScript) still has its stand-ins:
++actors with their AI off, frozen where a man died, the man himself hidden or gone.
++===============
++*/
++bool Actor::IsCorpseStandIn(void)
++{
++    return g_keepcorpses && g_keepcorpses->integer && !(edict->s.eFlags & EF_DEAD)
++        && !(edict->s.renderfx & RF_DONTDRAW) && targetname == "actor_corpse";
++}
++
++/*
++===============
++Actor::BecomeRealCorpse
++
++The stand-in is made one of the dead, so the client gives him a ragdoll in the pose he lies in.
++===============
++*/
++void Actor::BecomeRealCorpse(void)
++{
++    ProcessEvent(EV_Actor_BeDead);
++    edict->s.eFlags |= EF_DEAD;
++    BecomeCorpse();
++}
++
++/*
+ ===============
+ Actor::EventGetFavoriteEnemy
+ ===============
+diff -ruN a/code/fgame/actor.h b/code/fgame/actor.h
+--- a/code/fgame/actor.h	2026-12-30 17:22:58.054924300 +0100
++++ b/code/fgame/actor.h	2026-12-30 17:23:28.786992500 +0100
+@@ -964,6 +964,8 @@
+     void                SetEnemyPos(Vector vPos);
+     static void         ResetBodyQueue(void);
+     void                AddToBodyQue(void);
++    bool                IsCorpseStandIn(void);
++    void                BecomeRealCorpse(void);
+     Vector              GetAntiBunchPoint(void);
+     static void         InitVoid(GlobalFuncs_t *func);
+     virtual const char *DumpCallTrace(const char *pszFmt, ...) const override;
+diff -ruN a/code/fgame/archive.h b/code/fgame/archive.h
+--- a/code/fgame/archive.h	2026-12-30 17:22:58.061924700 +0100
++++ b/code/fgame/archive.h	2026-12-30 17:23:28.802985700 +0100
+@@ -202,6 +202,11 @@
+         ClearObjectList();
+         arc.ArchiveInteger(&num);
+         Resize(num);
++        // (Resize only makes room: a str written over whatever was in that memory frees what it seems to hold)
++        for (i = 0; i < num; i++) {
++            new (objlist + i) str();
++        }
++        numobjects = Q_max(num, 0);
+     } else {
+         num = numobjects;
+         arc.ArchiveInteger(&num);
+diff -ruN a/code/fgame/bg_ballistics.h b/code/fgame/bg_ballistics.h
+--- a/code/fgame/bg_ballistics.h	1970-01-01 01:00:00.000000000 +0100
++++ b/code/fgame/bg_ballistics.h	2026-12-30 17:23:28.805992200 +0100
+@@ -0,0 +1,74 @@
++#pragma once
++// Brutal gore: what each round does to a man, for the server (who is behind him: weaputils.cpp
++// BulletAttack) and the client (the hole it makes: cg_brutalgore.cpp BG_Round) alike.
++//
++// Reach is how far it goes through flesh, in metres, before it is spent; bone costs six times as much
++// there. Harm is its share of shooting a limb off, in the one place: a whole one comes off at 1 (an
++// arm; a thigh takes half as many again). Rounds of the same cartridge do the same, whatever they
++// are fired from and however much damage the game gives that weapon.
++
++typedef struct {
++    float reach, harm;
++} bgRound_t;
++
++static inline bgRound_t BG_RoundOf(int calibre)
++{
++    static const bgRound_t rounds[8] = {
++        {1.10f, 0.270f}, // (unknown: as a rifle's)
++        {0.65f, 0.040f}, // BG_CALIBRE_PISTOL  .45 ACP, .455
++        {1.10f, 0.270f}, // BG_CALIBRE_RIFLE   .30-06, 7.92x57, .303
++        {0.18f, 0.054f}, // BG_CALIBRE_PELLET  one of a load of shot
++        {2.50f, 1.240f}, // BG_CALIBRE_HEAVY   12.7 mm and up
++        {0.75f, 0.035f}, // BG_CALIBRE_9MM     9x19, 7.62x25
++        {0.80f, 0.160f}, // BG_CALIBRE_MEDIUM  7.92x33, .30 Carbine
++        {0.30f, 0.015f}, // BG_CALIBRE_SMALL   .22
++    };
++    return rounds[calibre & BG_CALIBRE_ROUND];
++}
++
++// about how much of its reach a man takes, hit there (the server has no voxels to ask)
++static inline float BG_BodyCost(int location)
++{
++    switch (location) {
++    case HITLOC_HEAD:
++    case HITLOC_HELMET:
++        return 0.35f;
++    case HITLOC_NECK:
++        return 0.20f;
++    case HITLOC_PELVIS:
++        return 0.45f;
++    case HITLOC_R_ARM_UPPER:
++    case HITLOC_L_ARM_UPPER:
++    case HITLOC_R_ARM_LOWER:
++    case HITLOC_L_ARM_LOWER:
++        return 0.18f;
++    case HITLOC_R_HAND:
++    case HITLOC_L_HAND:
++    case HITLOC_R_FOOT:
++    case HITLOC_L_FOOT:
++        return 0.10f;
++    case HITLOC_R_LEG_UPPER:
++    case HITLOC_L_LEG_UPPER:
++        return 0.30f;
++    case HITLOC_R_LEG_LOWER:
++    case HITLOC_L_LEG_LOWER:
++        return 0.22f;
++    default:
++        return 0.38f; // the trunk
++    }
++}
++
++// what is left of a round (0 to 1) after a man hit there: under an eighth, it stayed in him
++static inline float BG_RoundLeft(int calibre, float left, int location)
++{
++    calibre &= BG_CALIBRE_ROUND;
++    if (calibre == BG_CALIBRE_PELLET) {
++        return 0;
++    }
++    left -= BG_BodyCost(location) / BG_RoundOf(calibre).reach;
++    return left < 0.125f ? 0 : left;
++}
++
++// and that, packed into the calibre byte in eighths
++#define BG_CALIBRE_SPENT(left) (((int)(8.5f - (left) * 8.0f) & 7) << 3)
++#define BG_CALIBRE_LEFT(calibre) ((8 - (((calibre) >> 3) & 7)) / 8.0f)
+diff -ruN a/code/fgame/bg_public.h b/code/fgame/bg_public.h
+--- a/code/fgame/bg_public.h	2026-12-30 17:22:58.064924700 +0100
++++ b/code/fgame/bg_public.h	2026-12-30 17:23:28.807985500 +0100
+@@ -756,10 +756,16 @@
+     // finds where the path passes through its ragdolls itself
+ #define CGM_BRUTAL_GORE_PATH 61
+     // (the byte after a hit's damage, and after a path's, is the round: BG_CALIBRE_*)
+-#define BG_CALIBRE_PISTOL 1 // pistols and submachine guns
+-#define BG_CALIBRE_RIFLE  2 // rifles and machine guns
++    // By its cartridge, in the low three bits (bg_ballistics.h); the next three are the eighths of
++    // it already spent, in whoever it went through before.
++#define BG_CALIBRE_PISTOL 1 // .45: slow and heavy
++#define BG_CALIBRE_RIFLE  2 // rifles and machine guns, the MG 42 too
+ #define BG_CALIBRE_PELLET 3 // a shotgun's
+-#define BG_CALIBRE_HEAVY  4 // a mounted gun's
++#define BG_CALIBRE_HEAVY  4 // 12.7 mm and up
++#define BG_CALIBRE_9MM    5 // most pistols and submachine guns
++#define BG_CALIBRE_MEDIUM 6 // the StG 44's, a carbine's
++#define BG_CALIBRE_SMALL  7 // .22
++#define BG_CALIBRE_ROUND  7
+     // (added to it in a hit: one of ours who is still alive. He isn't cut open unless he dies)
+ #define BG_CALIBRE_SPARED 128
+     // (and: the player's, from a rifle with a scope, and it killed an enemy. The kill cam: cg_xray.cpp)
+diff -ruN a/code/fgame/entity.cpp b/code/fgame/entity.cpp
+--- a/code/fgame/entity.cpp	2026-12-30 17:22:58.074912300 +0100
++++ b/code/fgame/entity.cpp	2026-12-30 17:23:28.824990100 +0100
+@@ -3545,6 +3545,66 @@
+     edict->s.bone_tag[num] = tag_num;
+ }
+ 
++/*
++Brutally MoHAA, co-op: the scripts wait for a line to be spoken ("waittill sounddone"). In the one
++player's game the sound system says when it's over; with more players, each has one of his own, and
++the scripts would wait for ever. So the server reads how long the sound is from its file.
++*/
++static float BrutalCoop_SoundLength(const char *name)
++{
++    static const int rates1[16] = {0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0};
++    static const int rates2[16] = {0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0};
++    byte *buf    = NULL;
++    float length = 0;
++    int   size   = gi.FS_ReadFile(name, (void **)&buf, qtrue);
++
++    if (size <= 0 || !buf) {
++        size = gi.FS_ReadFile(va("sound/%s", name), (void **)&buf, qtrue);
++    }
++    if (size <= 0 || !buf) {
++        return 0;
++    }
++    if (size > 44 && !memcmp(buf, "RIFF", 4)) {
++        unsigned int rate = 0;
++        int          at   = 12;
++
++        while (at + 8 <= size) {
++            unsigned int len = buf[at + 4] | (buf[at + 5] << 8) | (buf[at + 6] << 16) | ((unsigned int)buf[at + 7] << 24);
++
++            if (!memcmp(buf + at, "fmt ", 4) && at + 20 <= size) {
++                rate = buf[at + 16] | (buf[at + 17] << 8) | (buf[at + 18] << 16) | ((unsigned int)buf[at + 19] << 24);
++            } else if (!memcmp(buf + at, "data", 4)) {
++                if (len > (unsigned int)(size - at - 8)) {
++                    len = size - at - 8;
++                }
++                length = rate ? (float)len / rate : 0;
++                break;
++            }
++            if (len > (unsigned int)(size - at - 8)) {
++                break;
++            }
++            at += 8 + len + (len & 1);
++        }
++    } else {
++        int at = 0;
++
++        if (size > 10 && !memcmp(buf, "ID3", 3)) {
++            at = 10 + ((buf[6] & 127) << 21 | (buf[7] & 127) << 14 | (buf[8] & 127) << 7 | (buf[9] & 127));
++        }
++        for (; at + 4 <= size; at++) {
++            if (buf[at] == 0xff && (buf[at + 1] & 0xe0) == 0xe0 && (buf[at + 1] & 6) == 2) {
++                int kbits = ((buf[at + 1] >> 3) & 3) == 3 ? rates1[buf[at + 2] >> 4] : rates2[buf[at + 2] >> 4];
++                if (kbits) {
++                    length = (size - at) * 8 / (kbits * 1000.0f);
++                    break;
++                }
++            }
++        }
++    }
++    gi.FS_FreeFile(buf);
++    return length < 120 ? length : 120;
++}
++
+ void Entity::Sound(
+     str     sound_name,
+     int     channel,
+@@ -3576,7 +3636,11 @@
+         _tmp       = true;
+     }
+ 
+-    if (doCallback && g_gametype->integer != GT_SINGLE_PLAYER) {
++    const bool coopCallback = doCallback && G_BRUTAL_COOP();
++
++    if (coopCallback) {
++        doCallback = 0;
++    } else if (doCallback && g_gametype->integer != GT_SINGLE_PLAYER) {
+         Com_Printf("^~^~^ Callback of sound '%s' ignored.\n", sound_name.c_str());
+         doCallback = 0;
+     }
+@@ -3689,7 +3753,23 @@
+             }
+ 
+             gi.Sound(&org, num, channel, name, volume, min_dist, pitch, max_dist, ret->streamed);
++
++            if (coopCallback && !sound_origin) {
++                Event *done = new Event(EV_SoundDone);
++                done->AddInteger(channel);
++                done->AddString(name);
++                CancelEventsOfType(EV_SoundDone);
++                PostEvent(done, BrutalCoop_SoundLength(name) + level.frametime);
++            }
+         } else {
++            if (coopCallback) {
++                // (no such sound: whoever waits for it goes on)
++                Event *done = new Event(EV_SoundDone);
++                done->AddInteger(0);
++                done->AddString("");
++                CancelEventsOfType(EV_SoundDone);
++                PostEvent(done, level.frametime);
++            }
+             gi.DPrintf(
+                 "ERROR: Entity::Sound: %s needs an alias in ubersound.scr or uberdialog.scr - Please fix.\n",
+                 sound_name.c_str()
+@@ -5715,7 +5795,7 @@
+     int channelNum = ev->GetInteger(1);
+     str sfxName    = ev->GetString(2);
+ 
+-    if (gi.S_IsSoundPlaying(channelNum, sfxName)) {
++    if (!G_BRUTAL_COOP() && gi.S_IsSoundPlaying(channelNum, sfxName)) {
+         // Repost the event
+         Event *event = new Event(EV_SoundDone);
+         event->AddInteger(channelNum);
+@@ -6203,9 +6283,22 @@
+     ev->AddInteger((edict->s.eFlags & EF_LINKANGLES) ? 1 : 0);
+ }
+ 
++// in co-op a weapon is what it is in the one player's game (its damage, rate of fire, spread...),
++// all but what he starts with
++static bool BrutalCoop_AsSingle(Entity *self, Event *ev)
++{
++    str what;
++
++    if (!G_BRUTAL_COOP() || !self->IsSubclassOfWeapon() || ev->NumArgs() < 1) {
++        return false;
++    }
++    what = ev->GetToken(1);
++    return Q_stricmp(what, "startammo") && Q_stricmp(what, "additionalstartammo") && Q_stricmp(what, "startitem");
++}
++
+ void Entity::EventSinglePlayerCommand(Event *ev)
+ {
+-    if (g_gametype->integer == GT_SINGLE_PLAYER && !g_realismmode->integer) {
++    if ((g_gametype->integer == GT_SINGLE_PLAYER || BrutalCoop_AsSingle(this, ev)) && !g_realismmode->integer) {
+         Event *newev = new Event(ev->GetToken(1), ev->NumArgs() - 1);
+ 
+         for (int i = 2; i <= ev->NumArgs(); i++) {
+@@ -6218,7 +6311,7 @@
+ 
+ void Entity::EventMultiPlayerCommand(Event *ev)
+ {
+-    if (g_gametype->integer != GT_SINGLE_PLAYER && !g_realismmode->integer) {
++    if (g_gametype->integer != GT_SINGLE_PLAYER && !BrutalCoop_AsSingle(this, ev) && !g_realismmode->integer) {
+         Event *newev = new Event(ev->GetToken(1), ev->NumArgs() - 1);
+ 
+         for (int i = 2; i <= ev->NumArgs(); i++) {
+@@ -6244,7 +6337,7 @@
+ 
+ void Entity::EventSPRealismModeCommand(Event *ev)
+ {
+-    if (g_gametype->integer == GT_SINGLE_PLAYER && g_realismmode->integer) {
++    if ((g_gametype->integer == GT_SINGLE_PLAYER || BrutalCoop_AsSingle(this, ev)) && g_realismmode->integer) {
+         Event *newev = new Event(ev->GetToken(1), ev->NumArgs() - 1);
+ 
+         for (int i = 2; i <= ev->NumArgs(); i++) {
+@@ -6257,7 +6350,7 @@
+ 
+ void Entity::EventDMRealismModeCommand(Event *ev)
+ {
+-    if (g_gametype->integer != GT_SINGLE_PLAYER && g_realismmode->integer) {
++    if (g_gametype->integer != GT_SINGLE_PLAYER && !BrutalCoop_AsSingle(this, ev) && g_realismmode->integer) {
+         Event *newev = new Event(ev->GetToken(1), ev->NumArgs() - 1);
+ 
+         for (int i = 2; i <= ev->NumArgs(); i++) {
+diff -ruN a/code/fgame/g_hitreact.cpp b/code/fgame/g_hitreact.cpp
+--- a/code/fgame/g_hitreact.cpp	2026-12-30 17:22:58.078912300 +0100
++++ b/code/fgame/g_hitreact.cpp	2026-12-30 17:23:28.835998200 +0100
+@@ -188,10 +188,12 @@
+ // a soldier of the other side, one the level lets die
+ static bool HR_HeadTarget(Sentient *self)
+ {
++    // (co-op: the players are all of one side, and the first of them may be looking on)
+     Player *player = (Player *)G_GetEntity(0);
++    int     ours   = G_BRUTAL_COOP() ? TEAM_AMERICAN : player ? player->m_Team : -1;
+ 
+-    return g_headshotKills && g_headshotKills->integer && g_gametype->integer == GT_SINGLE_PLAYER && player
+-        && self->IsSubclassOfActor() && self->m_Team != player->m_Team && !self->IsDead() && self->health > 0
++    return g_headshotKills && g_headshotKills->integer && G_BRUTAL() && ours >= 0
++        && self->IsSubclassOfActor() && self->m_Team != ours && !self->IsDead() && self->health > 0
+         && self->takedamage != DAMAGE_NO && !(self->flags & FL_GODMODE) && !((Actor *)self)->IsImmortal();
+ }
+ 
+@@ -313,7 +315,7 @@
+     s->crimeSent = 1;
+     if (attacker && attacker->IsSubclassOfPlayer()
+         && HR_Now() - s->surrendered >= (int)(1000 * (hr_warGrace ? hr_warGrace->value : 2))) {
+-        gi.SendServerCommand(0, "hrcrime %d surrendered", self->entnum);
++        gi.SendServerCommand(attacker->entnum, "hrcrime %d surrendered", self->entnum);
+         HR_Debug((Actor *)self, "killed after he gave up: a war crime");
+     }
+ }
+@@ -329,7 +331,7 @@
+         hrShots[self->entnum].locTime = HR_Now();
+     }
+ 
+-    if (!bit || !g_handDisarm || !g_handDisarm->integer || g_gametype->integer != GT_SINGLE_PLAYER
++    if (!bit || !g_handDisarm || !g_handDisarm->integer || !G_BRUTAL()
+         || !self->IsSubclassOfActor() || !HR_Bullet(mod) || !attacker || !attacker->IsSubclassOfSentient()
+         || ((Sentient *)attacker)->m_Team == self->m_Team || !(s = HR_Slot((Actor *)self)) || (s->hands & bit) || s->surrendered) {
+         return;
+@@ -431,7 +433,7 @@
+ static void HR_Pin(Actor *self, hrState_t *s, const char *why)
+ {
+     // (the client shows his wound for as long as it'd take to kill him)
+-    gi.SendServerCommand(0, "hrdown %d %d %.1f", self->entnum, s->organs, s->dieAt ? (s->dieAt - HR_Now()) / 1000.0f : 60.0f);
++    gi.SendServerCommand(-1, "hrdown %d %d %.1f", self->entnum, s->organs, s->dieAt ? (s->dieAt - HR_Now()) / 1000.0f : 60.0f);
+     if (g_organKillDowned && g_organKillDowned->integer) {
+         Entity *by = G_GetEntity(s->dieBy);
+         HR_DropWeapon(self);
+@@ -612,7 +614,7 @@
+         self->ProcessEvent(ev);
+     }
+     s->lefty = (s->hands & 1) ? 1 : 0;
+-    gi.SendServerCommand(0, "hrpose %d %d", self->entnum, s->lefty);
++    gi.SendServerCommand(-1, "hrpose %d %d", self->entnum, s->lefty);
+     HR_Debug(self, s->lefty ? "his right hand shot: pistol in his left" : "his left hand shot: pistol in his right");
+ }
+ 
+@@ -656,7 +658,7 @@
+         as->hands       = 3;
+         as->surrendered = HR_Now() ? HR_Now() : 1;
+     }
+-    gi.SendServerCommand(0, "hrpose %d 2", a->entnum);
++    gi.SendServerCommand(-1, "hrpose %d 2", a->entnum);
+     HR_Debug(self, va("both hands shot: gives up (stand-in %d), counted dead now", a->entnum));
+     // he goes from sight first: nobody sees him die
+     self->hideModel();
+@@ -668,7 +670,7 @@
+ 
+ bool G_HitReact_LooseItem(Entity *ent)
+ {
+-    if (g_gametype->integer != GT_SINGLE_PLAYER || !hr_items || !hr_items->integer || !hr_ragdolls
++    if (!G_BRUTAL() || !hr_items || !hr_items->integer || !hr_ragdolls
+         || !hr_ragdolls->integer) {
+         return false;
+     }
+@@ -676,6 +678,56 @@
+     return true;
+ }
+ 
++/*
++===============
++HR_Speaks
++
++Co-op: every player's game runs ragdolls of its own, no two alike. Where a body or a dropped thing
++is, the server takes from one of them only: the living player nearest to it, who sees it best.
++===============
++*/
++static bool HR_Speaks(gentity_t *ent, Entity *e)
++{
++    float best = 0;
++    int   i, who = -1;
++
++    if (!G_BRUTAL_COOP()) {
++        return true;
++    }
++    for (i = 0; i < game.maxclients; i++) {
++        gentity_t *o = &g_entities[i];
++        float      d;
++
++        if (!o->inuse || !o->entity || !o->client || o->entity->deadflag || ((Player *)o->entity)->IsSpectator()) {
++            continue;
++        }
++        d = (o->entity->origin - e->origin).lengthSquared();
++        if (who < 0 || d < best) {
++            who  = i;
++            best = d;
++        }
++    }
++    return who < 0 || who == ent - g_entities;
++}
++
++// ...and what a round went through, from the player who fired it (an AI's round: the nearest)
++static bool HR_SpeaksShot(gentity_t *ent, int num)
++{
++    Entity *by, *e;
++
++    if (!G_BRUTAL_COOP()) {
++        return true;
++    }
++    if (!ent || !ent->entity || num <= 0 || num >= globals.num_entities || !(e = G_GetEntity(num))) {
++        return false;
++    }
++    by = hrShots[num].time ? G_GetEntity(hrShots[num].by) : NULL;
++    if (by && by->IsSubclassOfPlayer()) {
++        return by == ent->entity;
++    }
++    return HR_Speaks(ent, e);
++}
++
+ // where the client's physics has a dropped thing: it's picked up there
+ static void HR_PlaceItem(gentity_t *ent)
+ {
+@@ -683,7 +735,7 @@
+     float   v[6];
+     int     n, i;
+ 
+-    if (g_gametype->integer != GT_SINGLE_PLAYER || !ent || !ent->entity || gi.Argc() < 8) {
++    if (!G_BRUTAL() || !ent || !ent->entity || gi.Argc() < 8) {
+         return;
+     }
+     n = atoi(gi.Argv(1));
+@@ -693,6 +745,9 @@
+     if (!(e->edict->s.eFlags & EF_LOOSE_ITEM) || e->edict->s.parent != ENTITYNUM_NONE) {
+         return; // (picked up meanwhile)
+     }
++    if (!HR_Speaks(ent, e)) {
++        return;
++    }
+     for (i = 0; i < 6; i++) {
+         v[i] = atof(gi.Argv(2 + i));
+         if (!(fabs(v[i]) < 65536.0f)) {
+@@ -791,7 +846,7 @@
+ // the client's ragdoll is acting this out (single player: its cvars are ours to read)
+ bool G_HitReact_ClientActs(void)
+ {
+-    return g_gametype->integer == GT_SINGLE_PLAYER && hr_ragdolls && hr_ragdolls->integer && hr_living->integer
++    return G_BRUTAL() && hr_ragdolls && hr_ragdolls->integer && hr_living->integer
+         && hr_active->integer;
+ }
+ 
+@@ -1043,8 +1098,8 @@
+ "hrstagger <entity>"           the stun is over but he's still reeling: hold him a moment
+ "hrgetupyaw <entity> <yaw>"    getting up he faces this way
+ 
+-Single player only: in multiplayer every client runs its own ragdolls, and their positions
+-would fight. There the server's timers alone decide.
++Single player and co-op (g_brutalCoop), there from the nearest player only (HR_Speaks). In other
++multiplayer games the server's timers alone decide.
+ ===============
+ */
+ static Actor *HR_CommandTarget(gentity_t *ent, int argc, hrState_t **slot)
+@@ -1053,7 +1108,7 @@
+     Actor  *a;
+     int     n;
+ 
+-    if (!g_hitreact || g_hitreact->integer <= 0 || g_gametype->integer != GT_SINGLE_PLAYER) {
++    if (!g_hitreact || g_hitreact->integer <= 0 || !G_BRUTAL()) {
+         return NULL;
+     }
+     if (!ent || !ent->entity || gi.Argc() < argc) {
+@@ -1068,7 +1123,7 @@
+         return NULL;
+     }
+     a = static_cast<Actor *>(e);
+-    if (a->IsDead() || a->health <= 0 || !HR_CanReact(a)) {
++    if (a->IsDead() || a->health <= 0 || !HR_CanReact(a) || !HR_Speaks(ent, a)) {
+         return NULL;
+     }
+     *slot = HR_Slot(a);
+@@ -1129,7 +1184,6 @@
+     };
+     // (not other people, alive or dead: he may lie across them)
+     const int mask   = CONTENTS_SOLID | CONTENTS_FENCE | CONTENTS_PLAYERCLIP | CONTENTS_MONSTERCLIP;
+-    Entity   *player = G_GetEntity(0);
+ 
+     for (int i = 0; i < 17; i++) {
+         Vector  from(at[0] + round[i][0], at[1] + round[i][1], at[2] + HR_STEP), to = from;
+@@ -1144,10 +1198,15 @@
+         if ((Vector(tr.endpos) - old).length() < 2) {
+             return; // (there already)
+         }
+-        if (player && !a->m_bNoPlayerCollision && tr.endpos[0] + a->maxs[0] >= player->absmin[0]
+-            && tr.endpos[0] + a->mins[0] <= player->absmax[0] && tr.endpos[1] + a->maxs[1] >= player->absmin[1]
+-            && tr.endpos[1] + a->mins[1] <= player->absmax[1] && tr.endpos[2] + a->maxs[2] >= player->absmin[2]
+-            && tr.endpos[2] <= player->absmax[2]) {
++        bool inPlayer = false;
++        for (int c = 0; c < game.maxclients && !inPlayer && !a->m_bNoPlayerCollision; c++) {
++            Entity *player = g_entities[c].inuse ? g_entities[c].entity : NULL;
++            inPlayer = player && tr.endpos[0] + a->maxs[0] >= player->absmin[0]
++                    && tr.endpos[0] + a->mins[0] <= player->absmax[0] && tr.endpos[1] + a->maxs[1] >= player->absmin[1]
++                    && tr.endpos[1] + a->mins[1] <= player->absmax[1] && tr.endpos[2] + a->maxs[2] >= player->absmin[2]
++                    && tr.endpos[2] <= player->absmax[2];
++        }
++        if (inPlayer) {
+             continue; // (the player would be stuck in him)
+         }
+         a->SafeSetOrigin(tr.endpos);
+@@ -1174,7 +1233,10 @@
+         return qtrue;
+     }
+     if (!Q_stricmp(cmd, "hrhead")) {
+-        HR_HeadShot(gi.Argc() >= 2 ? atoi(gi.Argv(1)) : 0);
++        int n = gi.Argc() >= 2 ? atoi(gi.Argv(1)) : 0;
++        if (HR_SpeaksShot(ent, n)) {
++            HR_HeadShot(n);
++        }
+         return qtrue;
+     }
+     if (!Q_stricmp(cmd, "hrorgantest")) {
+@@ -1226,7 +1288,7 @@
+         return qtrue;
+     }
+     if (!Q_stricmp(cmd, "hrorgan")) {
+-        if (gi.Argc() >= 3) {
++        if (gi.Argc() >= 3 && HR_SpeaksShot(ent, atoi(gi.Argv(1)))) {
+             HR_OrganShot(atoi(gi.Argv(1)), atoi(gi.Argv(2)));
+         }
+         return qtrue;
+diff -ruN a/code/fgame/g_main.cpp b/code/fgame/g_main.cpp
+--- a/code/fgame/g_main.cpp	2026-12-30 17:22:58.079912200 +0100
++++ b/code/fgame/g_main.cpp	2026-12-30 17:23:28.837989900 +0100
+@@ -39,6 +39,7 @@
+ #include "playerbot.h"
+ #include "g_bot.h"
+ #include "navigation_recast_load.h"
++#include "weaputils.h"
+ 
+ #include "../corepp/tiki.h"
+ #include "g_hitreact.h"
+@@ -628,6 +629,8 @@
+             );
+         }
+ 
++        G_BulletFlight_Frame();
++
+         g_iInThinks--;
+         g_bBeforeThinks = qfalse;
+ 
+diff -ruN a/code/fgame/gamecvars.cpp b/code/fgame/gamecvars.cpp
+--- a/code/fgame/gamecvars.cpp	2026-12-30 17:22:58.086090900 +0100
++++ b/code/fgame/gamecvars.cpp	2026-12-30 17:23:28.828997800 +0100
+@@ -158,7 +158,10 @@
+ cvar_t *g_ai_noticescale;
+ 
+ // Brutally MoHAA: the dead stay where they fell (the ragdolls)
++cvar_t *g_brutalCoop;
+ cvar_t *g_keepcorpses;
++cvar_t *g_bulletBodies;
++cvar_t *g_bulletFlight;
+ cvar_t *g_maxcorpses;
+ // Brutally MoHAA: aiming down the sights, leaning in single player, no bashing with the gun
+ cvar_t *g_ads;
+@@ -490,12 +493,17 @@
+     g_ads             = gi.Cvar_Get("g_ads", "1", CVAR_ARCHIVE);
+     g_lean            = gi.Cvar_Get("g_lean", "1", CVAR_ARCHIVE);
+     g_gunbash         = gi.Cvar_Get("g_gunbash", "0", CVAR_ARCHIVE);
++    // rounds take their time and drop on the way, as fast as each weapon's really are (0: at once, dead straight)
++    g_bulletFlight    = gi.Cvar_Get("g_bulletFlight", "1", CVAR_ARCHIVE);
++    // rounds go on through people as far as their cartridge takes them (0: the game's own rule)
++    g_bulletBodies    = gi.Cvar_Get("g_bulletBodies", "1", CVAR_ARCHIVE);
+     g_keepcorpses     = gi.Cvar_Get("g_keepcorpses", "1", CVAR_ARCHIVE);
+     g_maxcorpses      = gi.Cvar_Get("g_maxcorpses", "24", CVAR_ARCHIVE);
+     g_ai_soundscale   = gi.Cvar_Get("g_ai_soundscale", "1", 0);
+     ai_debug_grenades = gi.Cvar_Get("ai_debug_grenades", "0", CVAR_CHEAT);
+ 
+     g_gametype       = gi.Cvar_Get("g_gametype", "0", CVAR_USERINFO | CVAR_SERVERINFO | CVAR_LATCH);
++    g_brutalCoop     = gi.Cvar_Get("g_brutalCoop", "0", CVAR_SERVERINFO | CVAR_LATCH);
+     g_gametypestring = gi.Cvar_Get("g_gametypestring", "Free-For-All", CVAR_SERVERINFO);
+     g_realismmode    = gi.Cvar_Get("g_realismmode", "0", CVAR_USERINFO | CVAR_SERVERINFO | CVAR_LATCH);
+     if (g_gametype->integer == GT_SINGLE_PLAYER) {
+diff -ruN a/code/fgame/gamecvars.h b/code/fgame/gamecvars.h
+--- a/code/fgame/gamecvars.h	2026-12-30 17:22:58.087091000 +0100
++++ b/code/fgame/gamecvars.h	2026-12-30 17:23:28.829998400 +0100
+@@ -55,6 +55,8 @@
+ extern cvar_t *detail;
+ extern cvar_t *com_blood;
+ extern cvar_t *g_keepcorpses;
++extern cvar_t *g_bulletBodies;
++extern cvar_t *g_bulletFlight;
+ extern cvar_t *g_maxcorpses;
+ extern cvar_t *g_ads;
+ extern cvar_t *g_lean;
+@@ -146,6 +148,11 @@
+ extern cvar_t *g_vehicle;
+ 
+ extern cvar_t *g_gametype;
++// Brutally MoHAA in co-op (the HZM co-op mod runs the campaigns as a team game): the wounds, ragdolls,
++// ballistics and reloads of the one player's game are on there too
++extern cvar_t *g_brutalCoop;
++#define G_BRUTAL_COOP() (g_gametype->integer != GT_SINGLE_PLAYER && g_brutalCoop->integer)
++#define G_BRUTAL()      (g_gametype->integer == GT_SINGLE_PLAYER || g_brutalCoop->integer)
+ extern cvar_t *g_gametypestring;
+ extern cvar_t *g_realismmode;
+ extern cvar_t *g_teamdamage;
+diff -ruN a/code/fgame/level.cpp b/code/fgame/level.cpp
+--- a/code/fgame/level.cpp	2026-12-30 17:22:58.120695300 +0100
++++ b/code/fgame/level.cpp	2026-12-30 17:23:28.849996400 +0100
+@@ -34,6 +34,7 @@
+ #include "player.h"
+ #include "Entities.h"
+ #include "health.h"
++#include "weaputils.h"
+ 
+ #include "navigation_recast_load.h"
+ 
+@@ -880,6 +881,8 @@
+         dmManager.Reset();
+     }
+ 
++    G_BulletFlight_Clear();
++
+     Director.Reset(samemap);
+ 
+     ClearCachedStatemaps();
+diff -ruN a/code/fgame/player.cpp b/code/fgame/player.cpp
+--- a/code/fgame/player.cpp	2026-12-30 17:22:58.103695500 +0100
++++ b/code/fgame/player.cpp	2026-12-30 17:23:28.872406000 +0100
+@@ -416,6 +416,15 @@
+     "Prints info on the specified actor.",
+     EV_NORMAL
+ );
++Event EV_Player_Bash
++(
++    "bash",
++    EV_CONSOLE,
++    NULL,
++    NULL,
++    "Strikes with the weapon in hand (its secondary attack, if that is a melee one)",
++    EV_NORMAL
++);
+ Event EV_Player_KillEnt
+ (
+     "killent",
+@@ -1825,6 +1834,7 @@
+     {&EV_Player_ResetState,               &Player::ResetState                   },
+     {&EV_Player_WhatIs,                   &Player::WhatIs                       },
+     {&EV_Player_ActorInfo,                &Player::ActorInfo                    },
++    {&EV_Player_Bash,                     &Player::EventBash                    },
+     {&EV_Player_KillEnt,                  &Player::KillEnt                      },
+     {&EV_Player_RemoveEnt,                &Player::RemoveEnt                    },
+     {&EV_Player_KillClass,                &Player::KillClass                    },
+@@ -2158,6 +2168,7 @@
+ 
+     m_iInZoomMode       = 0;
+     m_fAdsStart         = -1;
++    m_fBashUntil        = -1;
+     m_iNumShotsFired    = 0;
+     m_iNumHits          = 0;
+     m_iNumGroinShots    = 0;
+@@ -2679,7 +2690,8 @@
+     origin.copyTo(edict->s.origin2);
+     edict->s.renderfx |= RF_FRAMELERP;
+ 
+-    if (g_gametype->integer != GT_SINGLE_PLAYER && !IsSpectator()) {
++    // (not in co-op: he starts in the truck or the plane with the others, who would all be killed)
++    if (g_gametype->integer != GT_SINGLE_PLAYER && !IsSpectator() && !G_BRUTAL_COOP()) {
+         KillBox(this);
+     }
+ 
+@@ -4507,6 +4519,19 @@
+         return;
+     }
+ 
++    // After the m1l1 ride, the released player can be trapped in the truck bed.
++    // Wait for forward input and keep the fix local to the dismount pocket,
++    // including existing saves. The original mission script and its checksum stay intact.
++    if (G_BRUTAL() && !deadflag && current_ucmd->forwardmove > 0
++        && !m_pGlueMaster && !m_pVehicle && !m_pTurret && !camera && getMoveType() == MOVETYPE_WALK
++        && !Q_stricmp(level.mapname.c_str(), "m1l1")
++        && origin[0] > -2720 && origin[0] < -2630 && origin[1] > -3285 && origin[1] < -3180
++        && origin[2] > 112 && origin[2] < 153) {
++        setOrigin(Vector(-2555, -3130, 90));
++        velocity = vec_zero;
++        gi.Printf("Brutal Assault compatibility: cleared the m1l1 truck dismount\n");
++    }
++
+     TickSprint();
+ 
+     if (g_gametype->integer != GT_SINGLE_PLAYER && dm_team == TEAM_SPECTATOR && !IsSpectator()) {
+@@ -8521,6 +8546,21 @@
+ 
+ /*
+ ===============
++Player::EventBash
++
++Brutally MoHAA: the secondary attack button aims (UpdateAds), so striking with the gun has a key of
++its own. Kept for a moment, for a gun that is just between two shots.
++===============
++*/
++void Player::EventBash(Event *ev)
++{
++    if (!IsDead() && !level.intermissiontime) {
++        m_fBashUntil = level.time + 0.35f;
++    }
++}
++
++/*
++===============
+ Player::UpdateAds
+ 
+ Brutally MoHAA: he aims down the sights while the secondary attack button is held,
+@@ -8532,7 +8572,7 @@
+     Weapon       *weapon;
+     weaponstate_t state;
+ 
+-    if (g_gametype->integer == GT_SINGLE_PLAYER && g_ads->integer && (buttons & BUTTON_ATTACKRIGHT) && !deadflag
++    if (G_BRUTAL() && g_ads->integer && (buttons & BUTTON_ATTACKRIGHT) && !deadflag
+         && !m_pTurret && !m_pVehicle && !camera && !(client->ps.pm_flags & PMF_FROZEN)) {
+         weapon = GetActiveWeapon(WEAPON_MAIN);
+         if (weapon && !weapon->GetZoom() && weapon->GetFireType(FIRE_PRIMARY) == FT_BULLET) {
+diff -ruN a/code/fgame/player.h b/code/fgame/player.h
+--- a/code/fgame/player.h	2026-12-30 17:22:58.039932400 +0100
++++ b/code/fgame/player.h	2026-12-30 17:23:28.872406000 +0100
+@@ -179,6 +179,7 @@
+     float    selectedfov;
+     qboolean m_iInZoomMode;
+ 
++    float m_fBashUntil; // the bash key: he strikes with his gun if it is ready by then (not saved)
+     float m_fAdsStart; // when he began to aim down the sights, -1: he doesn't (not saved)
+ 
+     // aiming direction
+@@ -504,6 +505,8 @@
+     qboolean CondCheckMovementSpeed(Conditional& condition); // mohaas
+     qboolean CondAttackPrimary(Conditional& condition);
+     qboolean CondAttackSecondary(Conditional& condition);
++    void     EventBash(Event *ev);
++    qboolean CondReloadOneByOne(Conditional& condition);
+     qboolean CondAttackButtonPrimary(Conditional& condition);
+     qboolean CondAttackButtonSecondary(Conditional& condition);
+ 
+diff -ruN a/code/fgame/player_conditionals.cpp b/code/fgame/player_conditionals.cpp
+--- a/code/fgame/player_conditionals.cpp	2026-12-30 17:22:58.040962200 +0100
++++ b/code/fgame/player_conditionals.cpp	2026-12-30 17:23:28.877406500 +0100
+@@ -762,6 +762,14 @@
+     }
+ }
+ 
++// Brutally MoHAA: a bolt action with rounds left in it takes no clip: they go in one at a time
++qboolean Player::CondReloadOneByOne(Conditional& condition)
++{
++    Weapon *weapon = GetActiveWeapon(WEAPON_MAIN);
++
++    return weapon && weapon->ReloadsOneByOne() ? qtrue : qfalse;
++}
++
+ qboolean Player::CondReload(Conditional& condition)
+ {
+     Weapon      *weapon;
+@@ -891,6 +899,12 @@
+ 
+ qboolean Player::CondAnimDoneTorso(Conditional& condition)
+ {
++    Weapon *weapon = GetActiveWeapon(WEAPON_MAIN);
++
++    if (weapon && weapon->ReloadCutShort()) {
++        // Brutally MoHAA: only the magazine changed, the bolt left alone
++        return true;
++    }
+     return animdone_Torso;
+ }
+ 
+@@ -946,12 +960,19 @@
+         return false;
+     }
+ 
++    weapon = GetActiveWeapon(WEAPON_MAIN);
++    if (weapon && level.time <= m_fBashUntil && m_fBashUntil - level.time < 1.0f
++        && weapon->GetFireType(FIRE_SECONDARY) == FT_MELEE) {
++        // Brutally MoHAA: the bash key (EventBash)
++        last_attack_button = BUTTON_ATTACKRIGHT;
++        return true;
++    }
++
+     if (!(last_ucmd.buttons & BUTTON_ATTACKRIGHT)) {
+         return false;
+     }
+ 
+-    weapon = GetActiveWeapon(WEAPON_MAIN);
+-    if (weapon && g_gametype->integer == GT_SINGLE_PLAYER && !g_gunbash->integer
++    if (weapon && G_BRUTAL() && !g_gunbash->integer
+         && weapon->GetFireType(FIRE_SECONDARY) == FT_MELEE) {
+         // Brutally MoHAA: that button aims the gun, it doesn't bash with it any more
+         return false;
+@@ -1959,6 +1980,7 @@
+     {"HAS_AMMO",                        &Player::CondWeaponHasAmmo           },
+     {"HAS_AMMO_IN_CLIP",                &Player::CondWeaponHasAmmoInClip     },
+     {"RELOAD",                          &Player::CondReload                  },
++    {"RELOAD_ONE_BY_ONE",               &Player::CondReloadOneByOne          },
+     {"WEAPONS_HOLSTERED",               &Player::CondWeaponsHolstered        },
+     {"IS_WEAPON_AN_ITEM",               &Player::CondWeaponIsItem            },
+     {"NEW_WEAPON_AN_ITEM",              &Player::CondNewWeaponIsItem         },
+diff -ruN a/code/fgame/player_util.cpp b/code/fgame/player_util.cpp
+--- a/code/fgame/player_util.cpp	2026-12-30 17:22:58.041595200 +0100
++++ b/code/fgame/player_util.cpp	2026-12-30 17:23:28.878406300 +0100
+@@ -180,6 +180,10 @@
+     }
+ 
+     ent = G_GetEntity(num);
++    if (!ent) {
++        gi.SendServerCommand(edict - g_entities, "print \"Entity not in use.\n\"");
++        return;
++    }
+     ent->Damage(world, world, ent->max_health + 25, origin, vec_zero, vec_zero, 0, 0, 0);
+ }
+ 
+diff -ruN a/code/fgame/scriptthread.cpp b/code/fgame/scriptthread.cpp
+--- a/code/fgame/scriptthread.cpp	2026-12-30 17:22:58.108696300 +0100
++++ b/code/fgame/scriptthread.cpp	2026-12-30 17:23:28.884079100 +0100
+@@ -3487,6 +3487,9 @@
+     }
+ 
+     ent = G_GetEntity(num);
++    if (!ent) {
++        ScriptError("killent: entity %d is not in use", num);
++    }
+     ent->Damage(world, world, ent->max_health + 25, vec_zero, vec_zero, vec_zero, 0, 0, 0);
+ }
+ 
+diff -ruN a/code/fgame/sentient.cpp b/code/fgame/sentient.cpp
+--- a/code/fgame/sentient.cpp	2026-12-30 17:22:58.109696500 +0100
++++ b/code/fgame/sentient.cpp	2026-12-30 17:23:28.885079100 +0100
+@@ -1409,7 +1409,12 @@
+         return;
+     }
+ 
+-    if ((!isClient() || g_gametype->integer != GT_SINGLE_PLAYER)
++    if (G_BRUTAL_COOP() && isClient()) {
++        // co-op: a player is hurt as in the one player's game
++        if (attacker && attacker->IsSubclassOfActor()) {
++            damage *= AIDamageMult->value;
++        }
++    } else if ((!isClient() || g_gametype->integer != GT_SINGLE_PLAYER)
+         && (location > HITLOC_GENERAL && location < NUMBODYLOCATIONS)) {
+         damage *= m_fDamageMultipliers[location];
+     } else if (isClient() && attacker && attacker->IsSubclassOfActor() && g_gametype->integer == GT_SINGLE_PLAYER) {
+diff -ruN a/code/fgame/vehicle.cpp b/code/fgame/vehicle.cpp
+--- a/code/fgame/vehicle.cpp	2026-12-30 17:22:58.113695600 +0100
++++ b/code/fgame/vehicle.cpp	2026-12-30 17:23:28.901079500 +0100
+@@ -3845,7 +3845,7 @@
+         }
+     }
+ 
+-    if (g_gametype->integer == GT_SINGLE_PLAYER || min_type == 2) {
++    if (G_BRUTAL() || min_type == 2) {
+         switch (min_type) {
+         case 0:
+             AttachPassengerSlot(min_slot, ent, vec_zero);
+diff -ruN a/code/fgame/weapon.cpp b/code/fgame/weapon.cpp
+--- a/code/fgame/weapon.cpp	2026-12-30 17:22:58.116695500 +0100
++++ b/code/fgame/weapon.cpp	2026-12-30 17:23:28.913079500 +0100
+@@ -726,6 +726,9 @@
+ 
+     // Obviously mustn't reload at first
+     m_bShouldReload = false;
++    m_fReloadCut     = 0;
++    m_bReloadFilled  = false;
++    m_bReloadChamber = false;
+ 
+     // Used to keep track of last angles and scale before holstering
+     lastValid    = qfalse;
+@@ -2839,8 +2842,9 @@
+ //======================
+ void Weapon::FillAmmoClip(Event *ev)
+ {
+-    int amount;
+-    int amount_used;
++    int       amount;
++    int       amount_used;
++    const int size = ammo_clip_size[FIRE_PRIMARY] + (m_bReloadChamber ? 1 : 0);
+ 
+     if (!ammo_clip_size[0] || !owner) {
+         return;
+@@ -2848,10 +2852,10 @@
+ 
+     if (UnlimitedAmmo(FIRE_PRIMARY)) {
+         // reload directly
+-        ammo_in_clip[FIRE_PRIMARY] = ammo_clip_size[0];
++        ammo_in_clip[FIRE_PRIMARY] = size;
+     } else {
+         // Calc the amount the clip should get
+-        amount = ammo_clip_size[FIRE_PRIMARY] - ammo_in_clip[FIRE_PRIMARY];
++        amount = Q_max(size - ammo_in_clip[FIRE_PRIMARY], 0);
+ 
+         // use up the ammo from the player
+         amount_used = owner->UseAmmo(ammo_type[FIRE_PRIMARY], amount);
+@@ -2860,6 +2864,9 @@
+         ammo_in_clip[FIRE_PRIMARY] = amount_used + ammo_in_clip[FIRE_PRIMARY];
+     }
+ 
++    m_bReloadFilled  = true;
++    m_bReloadChamber = false;
++
+     owner->AmmoAmountInClipChanged(ammo_type[FIRE_PRIMARY], ammo_in_clip[FIRE_PRIMARY]);
+ 
+     SetShouldReload(qfalse);
+@@ -2944,16 +2951,93 @@
+     }
+ }
+ 
++/*
++Brutally MoHAA: with rounds left in the gun he only changes the magazine; its bolt is worked when
++it has been shot empty (g_reloadChamber). The game has one animation for both, with the bolt last,
++so that one ends once the magazine is in.
++*/
++typedef struct {
++    const char *model;
++    float       cut;     // seconds into the reload: the magazine is in, his hand not on the bolt yet (0: he never is, in this one)
++    bool        chamber; // fires from a closed bolt: the round in the chamber stays there
++    bool        always;  // its bolt stays back on an empty magazine: never worked
++} reloadCut_t;
++
++static const reloadCut_t reloadCuts[] = {
++    {"mp44",           1.68f, true,  false},
++    {"bar.tik",        1.92f, false, false},
++    {"mp40",           1.66f, false, false},
++    {"thompson",       1.64f, false, true },
++    {"colt45",         0.0f,  true,  false},
++    {"p38",            0.0f,  true,  false},
++    {"silencedpistol", 0.0f,  true,  false},
++    // (the expansions')
++    {"sten",           2.15f, false, false},
++    {"fg42",           1.68f, false, false},
++    {"moschetto",      1.95f, false, false},
++    {"g43",            0.0f,  true,  false},
++    {"svt",            0.0f,  true,  false},
++    {"beretta",        0.0f,  true,  false},
++};
++
++// (those with the animations for it: the bolt drawn back, held there, and home)
++bool Weapon::ReloadsOneByOne(void)
++{
++    return G_BRUTAL() && owner && owner->IsSubclassOfPlayer()
++        && ammo_in_clip[FIRE_PRIMARY] > 0 && gi.Cvar_Get("g_reloadChamber", "1", CVAR_ARCHIVE)->integer
++        && gi.Anim_NumForName(edict->tiki, "reload_open") != -1;
++}
++
++bool Weapon::ReloadCutShort(void)
++{
++    if (m_fReloadCut <= 0 || weaponstate != WEAPON_RELOADING || !owner || level.time < m_fReloadCut
++        || level.time - m_fReloadCut > 5) {
++        return false;
++    }
++    m_fReloadCut = 0;
++    if (!m_bReloadFilled) {
++        FillAmmoClip(NULL);
++    }
++    DoneReloading(NULL);
++    return true;
++}
++
+ //======================
+ //Weapon::StartReloading
+ //======================
+ void Weapon::StartReloading(void)
+ {
++    const char *anim = "reload";
++
+     if (!ammo_clip_size[0] || !owner) {
+         return;
+     }
+ 
+-    if (SetWeaponAnim("reload", EV_Weapon_DoneReloading)) {
++    m_fReloadCut     = 0;
++    m_bReloadFilled  = false;
++    m_bReloadChamber = false;
++    if (G_BRUTAL() && owner->IsSubclassOfPlayer()
++        && gi.Cvar_Get("g_reloadChamber", "1", CVAR_ARCHIVE)->integer) {
++        for (size_t i = 0; i < ARRAY_LEN(reloadCuts); i++) {
++            if (!Q_stristr(model.c_str(), reloadCuts[i].model)) {
++                continue;
++            }
++            if (ammo_in_clip[FIRE_PRIMARY] > 0 || reloadCuts[i].always) {
++                m_fReloadCut     = reloadCuts[i].cut > 0 ? level.time + reloadCuts[i].cut : 0;
++                m_bReloadChamber = reloadCuts[i].chamber && ammo_in_clip[FIRE_PRIMARY] > 0;
++                if (m_fReloadCut > 0 && gi.Anim_NumForName(edict->tiki, "reload_short") != -1) {
++                    anim = "reload_short"; // (the same, its sound without the bolt)
++                }
++            }
++            break;
++        }
++    }
++
++    if (ReloadsOneByOne()) {
++        anim = "reload_open";
++    }
++
++    if (SetWeaponAnim(anim, EV_Weapon_DoneReloading)) {
+         weaponstate = WEAPON_RELOADING;
+     } else {
+         ProcessEvent(EV_Weapon_FillClip);
+diff -ruN a/code/fgame/weapon.h b/code/fgame/weapon.h
+--- a/code/fgame/weapon.h	2026-12-30 17:22:58.117695400 +0100
++++ b/code/fgame/weapon.h	2026-12-30 17:23:28.909086100 +0100
+@@ -138,6 +138,10 @@
+     float         next_maxmovement_time;
+ 
+     qboolean m_bShouldReload;
++    // Brutally MoHAA: a magazine changed with rounds left in the gun (not saved: a load ends no reload early)
++    float m_fReloadCut;     // when he is done, the bolt left alone (0: the whole of it)
++    bool  m_bReloadFilled;  // the rounds are in it already
++    bool  m_bReloadChamber; // and one more, that was in the chamber
+ 
+     // Starting loadout
+     Container<str> m_additionalStartAmmoTypes;
+@@ -379,6 +383,8 @@
+     qboolean ShouldReload(void);
+     void     SetShouldReload(qboolean should_reload);
+     void     StartReloading(void);
++    bool ReloadCutShort(void);
++    bool ReloadsOneByOne(void);
+ 
+     virtual qboolean ReadyToFire(firemode_t mode, qboolean playsound = qtrue);
+     qboolean         MuzzleClear(void);
+diff -ruN a/code/fgame/weaputils.cpp b/code/fgame/weaputils.cpp
+--- a/code/fgame/weaputils.cpp	2026-12-30 17:22:58.118695300 +0100
++++ b/code/fgame/weaputils.cpp	2026-12-30 17:23:28.910086300 +0100
+@@ -38,6 +38,7 @@
+ #include "trigger.h"
+ #include "debuglines.h"
+ #include "smokegrenade.h"
++#include "bg_ballistics.h"
+ 
+ constexpr unsigned long MAX_TRAVEL_DIST = 16216;
+ 
+@@ -2166,16 +2167,77 @@
+     }
+ }
+ 
+-// Brutal gore: what kind of round it is, for the hole it makes
++// Brutal gore: what kind of round it is, for the hole it makes and whether it comes out again. By the
++// cartridge the weapon takes, known by its model (its name won't do: mods call a Grease Gun an MP40)
++typedef struct {
++    const char *model;
++    int         calibre;
++    float       speed; // as it leaves the barrel, metres a second
++    float       zero;  // how far off its sights are set for, metres
++} goreCartridge_t;
++
++static const goreCartridge_t *BrutalGore_Cartridge(const Weapon *weap)
++{
++    static const goreCartridge_t cartridges[] = {
++        {"mp40", BG_CALIBRE_9MM, 400, 100}, // 9x19
++        {"p38", BG_CALIBRE_9MM, 365, 50},
++        // (the expansions: 9x19, 7.62x25, 9x17 and 7.62x38; .303, 7.62 NATO, 7.62x54, 6.5 mm, 20 mm)
++        {"sten", BG_CALIBRE_9MM, 365, 90},
++        {"moschetto", BG_CALIBRE_9MM, 430, 100},
++        {"ppsh", BG_CALIBRE_9MM, 488, 100},
++        {"beretta", BG_CALIBRE_9MM, 250, 25},
++        {"nagant_revolver", BG_CALIBRE_9MM, 272, 25},
++        {"enfield", BG_CALIBRE_RIFLE, 744, 100},
++        {"l42a1", BG_CALIBRE_RIFLE, 838, 100},
++        {"vickers", BG_CALIBRE_RIFLE, 744, 100},
++        {"mosin", BG_CALIBRE_RIFLE, 865, 100},
++        {"svt", BG_CALIBRE_RIFLE, 840, 100},
++        {"carcano", BG_CALIBRE_RIFLE, 700, 100},
++        {"breda", BG_CALIBRE_RIFLE, 620, 100},
++        {"fg42", BG_CALIBRE_RIFLE, 740, 100},
++        {"p_aagun", BG_CALIBRE_HEAVY, 900, 300},
++        {"silencedpistol", BG_CALIBRE_SMALL, 300, 25}, // .22
++        {"colt45",         BG_CALIBRE_PISTOL, 253, 25}, // .45
++        {"thompson",       BG_CALIBRE_PISTOL, 285, 90},
++        {"greasegun",      BG_CALIBRE_PISTOL, 280, 90},
++        {"delisle",        BG_CALIBRE_PISTOL, 253, 90},
++        {"webley",         BG_CALIBRE_PISTOL, 190, 25}, // .455
++        {"mp44",           BG_CALIBRE_MEDIUM, 685, 100}, // 7.92x33
++        {"carbine",        BG_CALIBRE_MEDIUM, 600, 100}, // .30 Carbine
++        {"m1_garand",      BG_CALIBRE_RIFLE, 853, 100}, // .30-06
++        {"springfield",    BG_CALIBRE_RIFLE, 853, 100},
++        {"bar.tik",        BG_CALIBRE_RIFLE, 853, 100},
++        {"30cal",          BG_CALIBRE_RIFLE, 853, 100},
++        {"kar98",          BG_CALIBRE_RIFLE, 760, 100}, // 7.92x57
++        {"g43",            BG_CALIBRE_RIFLE, 745, 100},
++        {"mg42",           BG_CALIBRE_RIFLE, 755, 100},
++        {"mg34",           BG_CALIBRE_RIFLE, 755, 100},
++        {"50cal",          BG_CALIBRE_HEAVY, 890, 100}, // 12.7x99
++    };
++
++    if (weap) {
++        for (size_t i = 0; i < ARRAY_LEN(cartridges); i++) {
++            if (Q_stristr(weap->model.c_str(), cartridges[i].model)) {
++                return &cartridges[i];
++            }
++        }
++    }
++    return NULL;
++}
++
+ static int BrutalGore_Calibre(const Weapon *weap, int meansofdeath, float damage)
+ {
+-    int weapclass = weap ? weap->GetWeaponClass() : 0;
++    int                    weapclass = weap ? weap->GetWeaponClass() : 0;
++    const goreCartridge_t *cartridge = BrutalGore_Cartridge(weap);
+ 
+     if (meansofdeath == MOD_SHOTGUN) {
+         return BG_CALIBRE_PELLET;
+     }
++    if (cartridge) {
++        return cartridge->calibre;
++    }
+     if (weapclass & (WEAPON_CLASS_PISTOL | WEAPON_CLASS_SMG)) {
+-        return BG_CALIBRE_PISTOL;
++        return BG_CALIBRE_9MM;
+     }
+     if (weapclass & (WEAPON_CLASS_RIFLE | WEAPON_CLASS_MG)) {
+         return BG_CALIBRE_RIFLE;
+@@ -2226,7 +2288,7 @@
+ 
+ static bool BrutalGore_IsBlast(int mod)
+ {
+-    return g_gametype->integer == GT_SINGLE_PLAYER
++    return G_BRUTAL()
+         && (mod == MOD_EXPLOSION || mod == MOD_EXPLODEWALL || mod == MOD_GRENADE || mod == MOD_ROCKET || mod == MOD_LANDMINE
+             || mod == MOD_AAGUN);
+ }
+@@ -2293,6 +2355,245 @@
+     return 1;
+ }
+ 
++/*
++Rounds in the air (g_bulletFlight, one player's game)
++
++A round isn't there at once: it goes as fast as its weapon's really does, slows in the air, and
++falls. Each server frame every round is carried on along its curve by one straight stretch, and
++that stretch is shot as the whole line used to be (BulletAttack_Run), so whatever it meets, it
++does the same to. The first half frame is gone through as it is fired.
++*/
++#define BF_MAX    512
++#define BF_METRE  49.2f         // game units to a metre (cg_ragdollUnits: 1.25 to the inch)
++#define BF_FALL   (9.81f * BF_METRE)
++
++typedef struct {
++    bool            used;
++    SafePtr<Entity> owner;
++    SafePtr<Weapon> weap;
++    SafePtr<Entity> through;    // whom it has just come out of
++    bool            hasOwner;
++    Vector          pos, vel, barrel;
++    float           damage, newdamage, left;
++    float           knockback, wood, metal, tracerspeed;
++    float           gone;       // units
++    float           time;       // seconds
++    float           drag;       // its speed lost, a unit of the way
++    int             calibre, dflags, mod, large;
++    int             volley;     // rounds fired together: one hit in the player's score
++    int             born;       // the frame it was fired in
++    bool            tracer, first, done;
++} bulletFlight_t;
++
++static bulletFlight_t bfRounds[BF_MAX];
++static int            bfVolley;
++static int            bfVolleyHit[64];
++
++static float BulletAttack_Run(
++    Vector          start,
++    Vector          vBarrel,
++    Vector          dir,
++    Vector          right,
++    Vector          up,
++    float           range,
++    float           damage,
++    int             bulletlarge,
++    float           knockback,
++    int             dflags,
++    int             meansofdeath,
++    Vector          spread,
++    int             count,
++    Entity         *owner,
++    int             iTracerFrequency,
++    int            *piTracerCount,
++    float           bulletthroughwood,
++    float           bulletthroughmetal,
++    Weapon         *weap,
++    float           tracerspeed,
++    bulletFlight_t *flight
++);
++
++void G_BulletFlight_Clear(void)
++{
++    for (int i = 0; i < BF_MAX; i++) {
++        bfRounds[i].used    = false;
++        bfRounds[i].owner   = NULL;
++        bfRounds[i].weap    = NULL;
++        bfRounds[i].through = NULL;
++    }
++}
++
++// one stretch of its way
++static void BulletFlight_Step(bulletFlight_t *f, float seconds)
++{
++    const Vector from = f->pos;
++    Vector       to, dir, none(0, 0, 0);
++    float        length;
++
++    if (f->hasOwner && !f->owner) {
++        f->used = false; // (whoever fired it is gone from the game)
++        return;
++    }
++    to = from + f->vel * seconds;
++    to.z -= 0.5f * BF_FALL * seconds * seconds;
++    dir    = to - from;
++    length = dir.normalize();
++    if (length < 0.01f) {
++        f->used = false;
++        return;
++    }
++    f->vel.z -= BF_FALL * seconds;
++    f->vel *= exp(-f->drag * length);
++    f->time += seconds;
++    f->pos = to;
++    BulletAttack_Run(
++        from, f->first ? f->barrel : from, dir, none, none, length, f->damage, f->large, f->knockback, f->dflags, f->mod,
++        none, 1, f->owner, 0, NULL, f->wood, f->metal, f->weap, f->tracerspeed, f
++    );
++    f->first = false;
++    if (f->done) {
++        const float went = (f->pos - from).length();
++        f->time -= seconds * (1.0f - (went < length ? went / length : 1.0f));
++        length = went;
++    }
++    f->gone += length;
++    if (g_showbullettrace->integer > 1) {
++        gi.Printf("flight step: %.4f s, %.2f m, %.2f %.2f %.2f\n", f->time, f->gone / BF_METRE, f->pos.x, f->pos.y, f->pos.z);
++    }
++    if (g_showbullettrace->integer && f->done) {
++        gi.Printf(
++            "flight: round %d, %.1f m in %.3f s, %.0f m/s, ends %.1f %.1f %.1f\n", f->calibre, f->gone / BF_METRE, f->time,
++            f->vel.length() / BF_METRE, f->pos.x, f->pos.y, f->pos.z
++        );
++    }
++    if (f->done || f->gone > MAX_TRAVEL_DIST) {
++        f->used    = false;
++        f->owner   = NULL;
++        f->weap    = NULL;
++        f->through = NULL;
++    }
++}
++
++void G_BulletFlight_Frame(void)
++{
++    for (int i = 0; i < BF_MAX; i++) {
++        if (bfRounds[i].used && bfRounds[i].born != level.framenum) {
++            BulletFlight_Step(&bfRounds[i], level.frametime);
++        }
++    }
++}
++
++// how long it takes to go that far (units)
++static float BulletFlight_Time(float distance, float speed, float drag)
++{
++    return (exp(drag * distance) - 1.0f) / (drag * speed);
++}
++
++static bool BulletFlight_Launch(
++    const Vector& start, const Vector& vBarrel, Vector dir, const Vector& right, const Vector& up, float range, float damage,
++    int large, float knockback, int dflags, int mod, const Vector& spread, int count, Entity *owner, int tracerFrequency,
++    int *tracerCount, float wood, float metal, Weapon *weap, float tracerspeed
++)
++{
++    // the share of its speed it loses in a metre, by cartridge (BG_CALIBRE_*)
++    static const float drags[8] = {0.0011f, 0.0009f, 0.0011f, 0.0060f, 0.0006f, 0.0022f, 0.0015f, 0.0014f};
++    const int              calibre   = BrutalGore_Calibre(weap, mod, damage);
++    const goreCartridge_t *cartridge = mod == MOD_SHOTGUN ? NULL : BrutalGore_Cartridge(weap);
++    const float            drag      = drags[calibre & BG_CALIBRE_ROUND] / BF_METRE;
++    float                  speed, zero, rise;
++    int                    free = 0;
++
++    if (cartridge) {
++        speed = cartridge->speed;
++        zero  = cartridge->zero;
++    } else {
++        speed = calibre == BG_CALIBRE_PELLET ? 380 : calibre == BG_CALIBRE_9MM ? 380 : calibre == BG_CALIBRE_PISTOL ? 270 : 780;
++        zero  = calibre == BG_CALIBRE_PELLET ? 25 : calibre == BG_CALIBRE_9MM || calibre == BG_CALIBRE_PISTOL ? 50 : 100;
++    }
++    speed *= BF_METRE;
++    zero *= BF_METRE;
++    for (int i = 0; i < BF_MAX; i++) {
++        free += !bfRounds[i].used;
++    }
++    if (free < count) {
++        return false;
++    }
++    // the sights look down on the barrel a little, so that it meets the line of sight again at the zero
++    rise = 0.5f * BF_FALL * Square(BulletFlight_Time(zero, speed, drag)) / zero;
++
++    if (owner && owner->IsSubclassOfActor()) {
++        // the game's own soldiers aim where a man is: they allow for his running, and the drop, like
++        // anyone who has fired the thing before
++        Entity *enemy = static_cast<Actor *>(owner)->m_Enemy;
++
++        if (enemy) {
++            Vector      to = enemy->centroid - start;
++            const float distance = to.normalize();
++
++            if (distance > 64 && DotProduct(to, dir) > 0.97f) {
++                const float time = BulletFlight_Time(distance, speed, drag);
++                Vector      at   = start + dir * distance + enemy->velocity * time;
++
++                at.z += 0.5f * BF_FALL * time * time - rise * distance;
++                dir = at - start;
++                dir.normalize();
++            }
++        }
++    }
++
++    bfVolley++;
++    for (int i = 0, n = 0; i < BF_MAX && n < count; i++) {
++        bulletFlight_t *f = &bfRounds[i];
++        Vector          way;
++
++        if (f->used) {
++            continue;
++        }
++        n++;
++        way = dir * range + right * (grandom() * spread.x) + up * (grandom() * spread.y);
++        way.normalize();
++        f->used     = true;
++        f->owner    = owner;
++        f->hasOwner = owner != NULL;
++        f->weap     = weap;
++        f->through  = NULL;
++        f->pos      = start;
++        f->barrel   = vBarrel;
++        f->vel      = way * speed;
++        f->vel.z += rise * speed;
++        f->damage = f->newdamage = damage;
++        f->left        = 1.0f;
++        f->knockback   = knockback;
++        f->wood        = wood;
++        f->metal       = metal;
++        f->tracerspeed = tracerspeed;
++        f->gone = f->time = 0;
++        f->drag    = drag;
++        f->calibre = calibre;
++        f->dflags  = dflags;
++        f->mod     = mod;
++        f->large   = large;
++        f->volley  = bfVolley;
++        f->born    = level.framenum;
++        f->first   = true;
++        f->done    = false;
++        f->tracer  = false;
++        if (tracerFrequency && tracerCount && ++*tracerCount >= tracerFrequency) {
++            f->tracer    = true;
++            *tracerCount = 0;
++        }
++        BulletFlight_Step(f, level.frametime * 0.5f);
++    }
++
++    if (weap && owner && owner != world && !owner->IsDead()) {
++        weap->m_iNumShotsFired++;
++        if (owner->IsSubclassOfPlayer() && weap->IsSubclassOfTurretGun()) {
++            static_cast<Player *>(owner)->m_iNumShotsFired++;
++        }
++    }
++    return true;
++}
++
+ float BulletAttack(
+     Vector  start,
+     Vector  vBarrel,
+@@ -2316,6 +2617,45 @@
+     float   tracerspeed
+ )
+ {
++    if (G_BRUTAL() && g_bulletFlight->integer
++        && BulletFlight_Launch(
++            start, vBarrel, dir, right, up, range, damage, bulletlarge, knockback, dflags, meansofdeath, spread,
++            count > 63 ? 63 : count, owner, iTracerFrequency, piTracerCount, bulletthroughwood, bulletthroughmetal, weap,
++            tracerspeed
++        )) {
++        return 0; // (what it does, it does when it gets there: nobody asks)
++    }
++    return BulletAttack_Run(
++        start, vBarrel, dir, right, up, range, damage, bulletlarge, knockback, dflags, meansofdeath, spread, count, owner,
++        iTracerFrequency, piTracerCount, bulletthroughwood, bulletthroughmetal, weap, tracerspeed, NULL
++    );
++}
++
++// flight: only that round's next stretch, along dir for range
++static float BulletAttack_Run(
++    Vector  start,
++    Vector  vBarrel,
++    Vector  dir,
++    Vector  right,
++    Vector  up,
++    float   range,
++    float   damage,
++    int     bulletlarge,
++    float   knockback,
++    int     dflags,
++    int     meansofdeath,
++    Vector  spread,
++    int     count,
++    Entity *owner,
++    int     iTracerFrequency,
++    int    *piTracerCount,
++    float   bulletthroughwood,
++    float   bulletthroughmetal,
++    Weapon *weap,
++    float   tracerspeed,
++    bulletFlight_t *flight
++)
++{
+     Vector  vDir;
+     Vector  vTmpEnd;
+     Vector  vOldTmpEnd;
+@@ -2342,6 +2682,11 @@
+     float    oldfrac;
+     int      bulletbits;
+     bool     bKilledScoped; // Brutal gore: it just killed an enemy, from a rifle with a scope
++    bool     bThroughBody;  // Brutal gore: it came out of whoever it hit
++    float    roundLeft;     // Brutal gore: how much of it is left (bg_ballistics.h)
++    const int calibre = flight ? flight->calibre : BrutalGore_Calibre(weap, meansofdeath, damage);
++    // (one player's game: rounds are stopped by people as their cartridge would be, not by damage)
++    const bool bByCartridge = G_BRUTAL() && g_bulletBodies->integer;
+ 
+     lastSurfaceFlags = 0;
+     iNumHit          = 0;
+@@ -2374,13 +2719,14 @@
+         iTravelDist    = 0;
+         bBulletDone    = qfalse;
+         bThroughThing  = qfalse;
+-        newowner       = owner;
+-        newdamage      = damage;
++        newowner       = flight && flight->through ? (Entity *)flight->through : owner;
++        newdamage      = flight ? flight->newdamage : damage;
++        roundLeft      = flight ? flight->left : 1.0f;
+ 
+         while (!bBulletDone && iTravelDist < MAX_TRAVEL_DIST) {
+             iTravelDist += MAX_TRAVEL_DIST;
+             vTraceStart = start;
+-            vTraceEnd   = start + vDir * iTravelDist;
++            vTraceEnd   = start + vDir * (flight ? range : (float)iTravelDist);
+             vOldTmpEnd  = vTraceStart;
+ 
+             memset(&trace, 0, sizeof(trace_t));
+@@ -2496,10 +2842,15 @@
+                 }
+ 
+                 bKilledScoped = false;
++                bThroughBody  = false;
+ 
+                 if (ent && ent != world && ent != owner) {
+                     if (ent->takedamage) {
+-                        if (g_gametype->integer == GT_SINGLE_PLAYER && !iNumHit) {
++                        if (g_gametype->integer == GT_SINGLE_PLAYER && !iNumHit
++                            && (!flight || bfVolleyHit[flight->volley & 63] != flight->volley)) {
++                            if (flight) {
++                                bfVolleyHit[flight->volley & 63] = flight->volley;
++                            }
+                             BulletAttack_Stat(owner, ent, &trace, weap);
+                         }
+ 
+@@ -2534,8 +2885,10 @@
+                                      && BrutalGore_XRay(owner, weap, ent, original_value, meansofdeath);
+ 
+                         // Brutal gore: the client carves the wound into the body (cg_brutalgore.cpp)
+-                        if (g_gametype->integer == GT_SINGLE_PLAYER && ent->IsSubclassOfSentient()
+-                            && !(trace.contents & CONTENTS_CLAYPIDGEON)) {
++                        // (co-op: a friend's round that took nothing off another player leaves no wound either)
++                        if (G_BRUTAL() && ent->IsSubclassOfSentient()
++                            && !(trace.contents & CONTENTS_CLAYPIDGEON)
++                            && !(G_BRUTAL_COOP() && ent->IsSubclassOfPlayer() && ent->health >= original_value)) {
+                             gi.SetBroadcastVisible(trace.endpos, NULL);
+                             gi.MSG_StartCGM(CGM_BRUTAL_GORE_HIT);
+                             gi.MSG_WriteShort(ent->entnum);
+@@ -2548,11 +2901,30 @@
+                             gi.MSG_WriteByte(trace.location + 1 < 0 ? 0 : (trace.location + 1) & 255);
+                             gi.MSG_WriteShort((int)(newdamage < 0 ? 0 : (newdamage > 32767 ? 32767 : newdamage)));
+                             gi.MSG_WriteByte(
+-                                BrutalGore_Calibre(weap, meansofdeath, damage) | (BrutalGore_Spared(ent) ? BG_CALIBRE_SPARED : 0)
++                                calibre | BG_CALIBRE_SPENT(roundLeft) | (BrutalGore_Spared(ent) ? BG_CALIBRE_SPARED : 0)
+                                 | (bKilledScoped ? BG_CALIBRE_XRAY : 0)
+                             );
+                             gi.MSG_EndCGM();
+                         }
++
++                        if (bByCartridge && ent->IsSubclassOfSentient() && !bKilledScoped) {
++                            // on through him, slower, or it stays in him
++                            const float before = roundLeft;
++
++                            roundLeft    = BG_RoundLeft(calibre, roundLeft, trace.location);
++                            bThroughBody = roundLeft > 0;
++                            newdamage *= roundLeft / before;
++                            if (g_showbullettrace->integer) {
++                                gi.Printf(
++                                    "bullet: round %d hit %d in %d, %.2f of it left, damage %.1f\n",
++                                    calibre,
++                                    ent->entnum,
++                                    trace.location,
++                                    roundLeft,
++                                    newdamage
++                                );
++                            }
++                        }
+                     }
+ 
+                     if (ent->edict->solid == SOLID_BBOX && !(trace.contents & CONTENTS_CLAYPIDGEON)) {
+@@ -2601,7 +2973,9 @@
+                         || trace.contents & (CONTENTS_CLAYPIDGEON | CONTENTS_WATER)
+                         || (g_protocol < protocol_e::PROTOCOL_MOHTA && trace.startsolid)
+                         || bKilledScoped // Brutal gore: a sniper's round goes on into whoever is behind him
++                        || bThroughBody
+                         || (bulletlarge && trace.ent
++                            && !(bByCartridge && trace.ent->entity->IsSubclassOfSentient())
+                             && (g_protocol < protocol_e::PROTOCOL_MOHTA || (trace.ent->r.contents & CONTENTS_BBOX))
+                             && !trace.ent->r.bmodel && trace.ent->entity->takedamage)
+                         || ((trace.surfaceFlags & SURF_WOOD) && bulletthroughwood)
+@@ -2700,9 +3074,22 @@
+         }
+ 
+         VectorCopy(vTmpEnd, vEndArray[i]);
++        if (flight) {
++            flight->done      = bBulletDone != qfalse;
++            flight->newdamage = newdamage;
++            flight->left      = roundLeft;
++            flight->through   = newowner != owner ? newowner : NULL;
++            if (flight->done) {
++                flight->pos = vTmpEnd;
++            } else if (range > 80) {
++                // (the client looks for a wall a little past the end: the next stretch's, that is)
++                VectorCopy(start + vDir * (range - 40), vEndArray[i]);
++            }
++            iTracerCount = flight->tracer;
++        }
+ 
+         // Brutal gore: the bullet's path, for the corpses the client keeps (cg_brutalgore.cpp)
+-        if (g_gametype->integer == GT_SINGLE_PLAYER) {
++        if (G_BRUTAL()) {
+             gi.SetBroadcastVisible(start, vTmpEnd);
+             gi.MSG_StartCGM(CGM_BRUTAL_GORE_PATH);
+             gi.MSG_WriteFloat(start[0]);
+@@ -2712,7 +3099,11 @@
+             gi.MSG_WriteFloat(vTmpEnd[1]);
+             gi.MSG_WriteFloat(vTmpEnd[2]);
+             gi.MSG_WriteShort((int)(damage < 0 ? 0 : (damage > 32767 ? 32767 : damage)));
+-            gi.MSG_WriteByte(BrutalGore_Calibre(weap, meansofdeath, damage));
++            // (a player's: a stretch of its way doesn't start at his eyes, for the client to tell by)
++            gi.MSG_WriteByte(
++                calibre | (flight ? BG_CALIBRE_SPENT(roundLeft) : 0)
++                | (owner && owner->IsSubclassOfPlayer() ? BG_CALIBRE_XRAY : 0)
++            );
+             gi.MSG_EndCGM();
+         }
+ 
+@@ -2735,7 +3126,7 @@
+         }
+     }
+ 
+-    if (g_gametype->integer == GT_SINGLE_PLAYER && weap) {
++    if (g_gametype->integer == GT_SINGLE_PLAYER && weap && !flight) {
+         weap->m_iNumShotsFired++;
+         if (owner && owner->IsSubclassOfPlayer() && weap->IsSubclassOfTurretGun()) {
+             Player *p = (Player *)owner;
+diff -ruN a/code/fgame/weaputils.h b/code/fgame/weaputils.h
+--- a/code/fgame/weaputils.h	2026-12-30 17:22:58.118695300 +0100
++++ b/code/fgame/weaputils.h	2026-12-30 17:23:28.911079600 +0100
+@@ -289,6 +289,9 @@
+ 	bool			hurtOwnerOnly = false
+ );
+ 
++void G_BulletFlight_Frame(void); // the rounds in the air (g_bulletFlight)
++void G_BulletFlight_Clear(void);
++
+ float BulletAttack
+ 	(
+ 	Vector   start,
+diff -ruN a/code/hitreact/hitreact.h b/code/hitreact/hitreact.h
+--- a/code/hitreact/hitreact.h	2026-12-30 17:22:58.123695800 +0100
++++ b/code/hitreact/hitreact.h	2026-12-30 17:23:29.483826200 +0100
+@@ -149,6 +149,8 @@
+ void        HRP_RagdollSetPose( int rd, const float *pos, const float *axis );     // every part put there, at rest
+ void        HRP_RagdollAddVelocity( int rd, int part, const float *vel );     // part -1: all of it
+ void        HRP_RagdollAddVelocityAt( int rd, int part, const float *vel, const float *point );
++void        HRP_RagdollShove( int rd, int part, const float *vel, float maxChange );   // brought up towards vel, never past it
++void        HRP_RagdollLosePart( int rd, int part );                   // cut off: weightless, touches nothing
+ int         HRP_RagdollAwake( int rd );
+ void        HRP_RagdollLoose( int rd, float friction, float restitution, float angularDamping, const float *spin );   // a thing, not a body (spin: radians/s)
+ void        HRP_RagdollSleep( int rd );
+diff -ruN a/code/hitreact/hr_humanoid.c b/code/hitreact/hr_humanoid.c
+--- a/code/hitreact/hr_humanoid.c	2026-12-30 17:22:58.123695800 +0100
++++ b/code/hitreact/hr_humanoid.c	2026-12-30 17:23:29.483826200 +0100
+@@ -2766,44 +2766,19 @@
+ =================
+ HR_Settle
+ 
+-dead and still long enough, lying on something: it stops for good (no helicopters, no
+-creeping about); held, fighting or alive it never does
++dead: he stays a body in the physics for as long as he's there. Nothing here stops him: he sleeps
++when the physics finds him still, and wakes when anything touches or pushes him. asleep and
++settled only say so (settled: asleep, and the pose he came to rest in has been read).
+ =================
+ */
+ void HR_Settle( hrBody_t *rd, int grabbed, const float *originHost ) {
+-	vec3_t origin;
+-
+-	HR_PointToLib( originHost, origin );
+-	if ( grabbed || rd->downed || rd->eu || rd->living ) {
++	(void)originHost;
++	if ( grabbed || rd->downed || rd->eu || rd->living || HRP_RagdollAwake( rd->phys ) ) {
+ 		rd->asleep = qfalse;
+ 		rd->settled = qfalse;
+-		rd->settleBy = hrTime + 2500;
+-	} else if ( !rd->settled && hrTime >= rd->settleBy ) {
+-		hrTrace_t tr;
+-		vec3_t down;
+-		VectorCopy( rd->p[HR_P_PELVIS], down );
+-		down[2] -= 16;
+-		HR_TraceLine( rd, &tr, rd->p[HR_P_PELVIS], down );
+-		// (or lying long enough on whatever holds it up, a step's edge or a rail: kept awake, it
+-		// cost a frame's physics for ever)
+-		if ( tr.fraction < 1.0f || hrTime - rd->startTime > 10000 ) {
+-			rd->settled = qtrue;
+-			rd->asleep = qtrue;
+-			if ( rd->phys ) {
+-				HRP_RagdollSleep( rd->phys );
+-			}
+-		} else {
+-			rd->settleBy = hrTime + 500;
+-		}
+-	} else if ( rd->settled ) {
++	} else {
++		rd->settled = rd->asleep;
+ 		rd->asleep = qtrue;
+-		VectorCopy( origin, rd->lastOrigin );
+-	} else if ( rd->asleep ) {
+-		// woken when the game moves the body (thrown, pushed by a mover...)
+-		if ( Distance( origin, rd->lastOrigin ) > 0.5f ) {
+-			rd->asleep = qfalse;
+-			rd->stillSteps = 0;
+-		}
+ 	}
+ }
+ 
+diff -ruN a/code/hitreact/hr_physics.cpp b/code/hitreact/hr_physics.cpp
+--- a/code/hitreact/hr_physics.cpp	2026-12-30 17:22:58.124695400 +0100
++++ b/code/hitreact/hr_physics.cpp	2026-12-30 17:23:29.483826200 +0100
+@@ -165,6 +165,7 @@
+ 	float               tqScale[HRP_MAX_PARTS];    // hrpPart_t.torqueScale
+ 	float               toneHz[HRP_MAX_PARTS];     // HRP_RagdollTone: a joint's drive frequency and torque share (0: by depth)
+ 	float               toneTq[HRP_MAX_PARTS];
++	bool                lost[HRP_MAX_PARTS];        // HRP_RagdollLosePart
+ 	float               catchZ;                     // HRP_RagdollCatch: torso height he's caught below (0 off)
+ 	float               catchSlack;                 // how far he sinks freely first
+ 	float               catchTilt;                  // cos of the lean he tips freely to
+@@ -704,6 +705,7 @@
+ 	rd->catchZ = 0;
+ 	for ( i = 0; i < HRP_MAX_PARTS; i++ ) {
+ 		rd->toneHz[i] = rd->toneTq[i] = 0;
++		rd->lost[i] = false;
+ 	}
+ 	for ( i = 0; i < numParts; i++ ) {
+ 		rd->totalMass += parts[i].mass > 0 ? parts[i].mass : 2.0f;
+@@ -950,6 +952,41 @@
+ 	}
+ }
+ 
++// something walks into a part: its speed along vel is brought up towards vel's, by at most
++// maxChange, and never past it
++void HRP_RagdollShove( int h, int part, const float *vel, float maxChange ) {
++	Ragdoll *rd = GetRagdoll( h );
++
++	if ( !rd || part < 0 || part >= rd->numParts || rd->lost[part] ) {
++		return;
++	}
++	Vec3 want = ToJolt( vel );
++	float speed = want.Length(), more;
++	if ( speed < 1e-3f ) {
++		return;
++	}
++	want /= speed;
++	more = std::fmin( speed - BI().GetLinearVelocity( rd->body[part] ).Dot( want ), maxChange * PHYS_SCALE );
++	if ( more > 0 ) {
++		BI().ActivateBody( rd->body[part] );
++		BI().AddLinearVelocity( rd->body[part], want * more );
++	}
++}
++
++// a part cut off the body: what isn't there any more can't prop him up or weigh him down. It
++// stays on its joint (the skeleton keeps its bones), weightless and touching nothing.
++void HRP_RagdollLosePart( int h, int part ) {
++	Ragdoll *rd = GetRagdoll( h );
++
++	if ( !rd || part < 0 || part >= rd->numParts || rd->lost[part] ) {
++		return;
++	}
++	rd->lost[part] = true;
++	BI().SetObjectLayer( rd->body[part], LAYER_HAND );
++	BI().SetGravityFactor( rd->body[part], 0.0f );
++	HRP_RagdollWake( h );
++}
++
+ // a dropped rifle, not flesh and cloth: it slides, bounces a little and keeps its spin
+ void HRP_RagdollLoose( int h, float friction, float restitution, float angularDamping, const float *spin ) {
+ 	Ragdoll *rd = GetRagdoll( h );
+@@ -1211,7 +1248,7 @@
+ 	for ( i = 0; i < rd->numParts; i++ ) {
+ 		BodyLockWrite lock( w.system->GetBodyLockInterfaceNoLock(), rd->body[i] );
+ 		if ( lock.Succeeded() && lock.GetBody().GetMotionPropertiesUnchecked() ) {
+-			lock.GetBody().GetMotionPropertiesUnchecked()->SetGravityFactor( k );
++			lock.GetBody().GetMotionPropertiesUnchecked()->SetGravityFactor( rd->lost[i] ? 0.0f : k );
+ 			lock.GetBody().GetMotionPropertiesUnchecked()->SetAngularDamping( k > 1.0f ? 0.4f : 0.8f );
+ 		}
+ 	}
+@@ -1579,6 +1616,8 @@
+ void HRP_RagdollAddVelocity( int rd, int part, const float *vel ) { (void)rd; (void)part; (void)vel; }
+ void HRP_RagdollAddVelocityAt( int rd, int part, const float *vel, const float *point ) { (void)rd; (void)part; (void)vel; (void)point; }
+ int HRP_RagdollAwake( int rd ) { (void)rd; return 0; }
++void HRP_RagdollShove( int rd, int part, const float *vel, float maxChange ) { (void)rd; (void)part; (void)vel; (void)maxChange; }
++void HRP_RagdollLosePart( int rd, int part ) { (void)rd; (void)part; }
+ void HRP_RagdollLoose( int rd, float friction, float restitution, float angularDamping, const float *spin ) { (void)rd; (void)friction; (void)restitution; (void)angularDamping; (void)spin; }
+ void HRP_RagdollSleep( int rd ) { (void)rd; }
+ void HRP_RagdollWake( int rd ) { (void)rd; }
+diff -ruN a/code/qcommon/q_shared.h b/code/qcommon/q_shared.h
+--- a/code/qcommon/q_shared.h	2026-12-30 17:22:58.146695300 +0100
++++ b/code/qcommon/q_shared.h	2026-12-30 17:23:29.522826400 +0100
+@@ -1690,7 +1690,7 @@
+ 
+ #define	RESERVED_CONFIGSTRINGS	2	// game can't modify below this, only the system can
+ 
+-#define	MAX_GAMESTATE_CHARS	41952
++#define	MAX_GAMESTATE_CHARS	65536
+ typedef struct {
+ 	int			stringOffsets[MAX_CONFIGSTRINGS];
+ 	char		stringData[MAX_GAMESTATE_CHARS];
+diff -ruN a/code/qcommon/qcommon.h b/code/qcommon/qcommon.h
+--- a/code/qcommon/qcommon.h	2026-12-30 17:22:58.147695300 +0100
++++ b/code/qcommon/qcommon.h	2026-12-30 17:23:29.515828200 +0100
+@@ -248,7 +248,7 @@
+ void		NET_Sleep(int msec);
+ 
+ 
+-#define	MAX_MSGLEN				49152		// max length of a message, which may
++#define	MAX_MSGLEN				98304		// max length of a message, which may
+ 											// be fragmented into multiple packets
+ 
+ #define MAX_DOWNLOAD_WINDOW		48	// ACK window of 48 download chunks. Cannot set this higher, or clients
+diff -ruN a/code/server/sv_client.c b/code/server/sv_client.c
+--- a/code/server/sv_client.c	2026-12-30 17:22:58.570048200 +0100
++++ b/code/server/sv_client.c	2026-12-30 17:23:29.597715800 +0100
+@@ -893,6 +893,11 @@
+ 	// write the server frametime to the client (only on TA/TT)
+ 	MSG_WriteServerFrameTime(&msg, sv.frameTime);
+ 
++	Com_DPrintf( "SV_SendClientGameState: %d of %d bytes\n", (int)msg.cursize, (int)msg.maxsize );
++	if ( msg.overflowed ) {
++		Com_Error( ERR_DROP, "SV_SendClientGameState: the level doesn't fit in MAX_MSGLEN" );
++	}
++
+ 	// deliver this to the client
+ 	SV_SendMessageToClient( &msg, client );
+ }
+diff -ruN a/code/tests/test_gore_mesh.cpp b/code/tests/test_gore_mesh.cpp
+--- a/code/tests/test_gore_mesh.cpp	2026-12-30 17:22:58.184499000 +0100
++++ b/code/tests/test_gore_mesh.cpp	2026-12-30 17:23:29.621716100 +0100
+@@ -82,7 +82,7 @@
+ 	memcpy( pose, rest, sizeof( pose ) );
+ 	float point[3] = { -R - 2, 0, 40 }, dir[3] = { 1, 0, 0 };
+ 	goreShot_t r;
+-	int took = Gore_Shot( body, pose, point, dir, 0.011f, 0.02f, 0.65f, &r );
++	int took = Gore_Shot( body, pose, point, dir, 0.011f, 0.02f, 0.65f, 0.23f, &r );
+ 	CHECK( took && r.cells > 0, "the shot carved %d voxels (%d bone), %.1f units through, %s", r.cells, r.boneCells, r.length,
+ 		   r.exited ? "out the back" : "stayed in" );
+ 

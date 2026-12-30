@@ -1,0 +1,475 @@
+# aa_reloads: how profile/main/zzz_brutal_4_reloads.pk3 is put together from the files the player already has
+P profile/main/zzz_brutal_4_reloads.pk3
+S 52586 8934f0c3 GAME global/mike_torso.st
+S 62620 9cfc9aaf IRONSIGHTS global/mike_torso.st
+S 85639 3fa091a GAME global/mike_torso.st
+S 66541 cce8f3f4 GAME global/mike_torso.st
+S 3576 61f5894e GAME models/player/base/fps_anims_rifle.txt
+S 4496 2172c8f9 IRONSIGHTS models/player/base/fps_anims_rifle.txt
+S 8006 f869a2d4 GAME models/weapons/bar.tik
+S 8652 118c0d3 HRRTM models/weapons/bar.tik
+S 8394 ae87ec18 IRONSIGHTS models/weapons/bar.tik
+S 201383 51132d05 GAME ubersound/ubersound.scr
+S 16183 ee1fca5b GAME models/weapons/mp40.tik
+S 8757 c20f98d6 HZM models/weapons/it_w_moschetto.tik
+S 6678 7033138d GAME models/weapons/bazooka.tik
+S 9431 b1cc096 GAME models/weapons/bar.tik
+S 7324 a134d1d0 GAME models/weapons/kar98.tik
+S 8093 f2c99d9a HRRTM models/weapons/kar98.tik
+S 7936 78b00784 IRONSIGHTS models/weapons/kar98.tik
+S 196527 7079f524 GAME ubersound/ubersound.scr
+S 170642 5a9137d5 HRRTM ubersound/ubersound.scr
+S 3304 2b669ebc GAME models/vehicles/opeltruck.tik
+S 9323 33d98417 HZM models/weapons/kar98.tik
+S 9210 86f3f83a GAME models/weapons/kar98.tik
+S 10916 927143a3 HZM models/weapons/kar98_mortar.tik
+S 9212 12ae110a GAME models/weapons/kar98.tik
+S 16836 497bda61 HRRTM models/weapons/mp40.tik
+S 7576 5aa6fc74 HZM models/weapons/silencedpistol.tik
+S 18176 b286866b GAME models/weapons/sten.tik
+S 4453 aaf311ae HRRTM models/weapons/bazooka.tik
+S 16594 ae169f89 IRONSIGHTS models/weapons/mp40.tik
+S 6880 1c81dff9 GAME models/weapons/kar98sniper.tik
+S 7329 a47ec37f GAME models/weapons/mp44.tik
+S 7945 24ca9154 HRRTM models/weapons/mp44.tik
+S 9286 4e3ea7e7 GAME models/weapons/mp44.tik
+S 453106 cf049dde HZM ubersound/ubersound.scr
+S 7689 f2439fcb IRONSIGHTS models/weapons/mp44.tik
+S 9618 d35cf251 GAME models/weapons/mp44.tik
+S 6732 754ae3cb GAME models/weapons/thompsonsmg.tik
+S 7182 2a397045 HRRTM models/weapons/thompsonsmg.tik
+S 6971 e32e5771 GAME models/weapons/springfield.tik
+S 8875 551c863b GAME models/weapons/thompsonsmg.tik
+S 4848 83790f0e GAME models/weapons/springfield/spring_reload_end.skc
+S 8928 24d2eea0 GAME models/weapons/kar98/rechamber_kar98.skc
+S 8928 b10f6445 HRRTM models/weapons/kar98/rechamber_kar98.skc
+S 60464 c81bb808 GAME models/human/animation/weapon_thompson/thompson_reload.skc
+S 384 39bbd6bc GAME models/items/cigarette/cigarette.skc
+S 25552 db5f9f12 GAME models/human/animation/scripted/piperplane/pilot_walk.skc
+S 17088 92fc09b GAME models/weapons/springfield/spring_reload_fill.skc
+F 63083 8c9e3234 global/mike_torso.st
+C 0 0 3900
+C 1 3900 34188
+T BOLT\t\t\t: RELOAD_ONE_BY_ONE
+C 0 28120 54
+C 2 15460 27
+C 1 38158 3307
+T // Brutally MoHAA: a bolt action with rounds left in it\r\nstate RELOAD_BOLT
+C 0 34820 21
+C 0 12500 24
+C 0 31500 25
+T charge
+C 2 17780 23
+C 3 46755 253
+C 1 42979 24
+C 0 34820 21
+C 0 12500 24
+C 0 31500 21086
+F 4711 400200ed models/player/base/fps_anims_rifle.txt
+C 4 0 132
+C 5 132 2411
+C 5 3580 71
+C 5 2700 1793
+T \r\n\t// one by one, as the Springfield
+C 4 13 33
+T \tkar98_charge 
+C 4 3259 35
+T start.skc 
+C 4 2160 26
+T load_single 
+C 4 3259 35
+T fill.skc 
+C 4 3220 20
+T _reload_end 
+C 4 3259 42
+T  crossblend 0.0\r\n}\r\n
+F 9084 304a5516 models/weapons/bar.tik
+C 6 0 166
+C 7 166 1658
+T 9
+C 8 1373 1451
+T \t}\r\n\tclient\r\n\t{\r\n\t\taliascache bar_snd_reload_short sound/weapons/foley/bar_reload_short
+C 9 122116 53
+T maps "m dm moh obj train"
+C 10 1960 53
+C 11 3680 132
+C 7 3476 5045
+T \r\n\t// Brutally MoHAA: only the magazine changed (Weapon::StartReloading), the bolt not heard\r\n\treload_short
+C 7 3618 156
+T _short\r\n\t\t}\r\n
+C 12 6560 42
+C 13 9340 91
+T \r\n\r\n
+F 8994 dc63ded5 models/weapons/kar98.tik
+C 14 0 179
+C 15 179 1727
+T 90
+C 16 1456 797
+T \t}\r\n\tclient\r\n\t{\r\n\t\taliascache bolt_snd_open
+C 17 115079 62
+T 1
+C 9 109760 48
+T m e t dm moh obj lib train "\r\n\t\taliascache bolt_snd_round
+C 18 66600 62
+T 1
+C 9 109760 48
+T m e t dm moh obj lib train "\r\n\t\taliascache bolt_snd_round2
+C 17 115240 42
+T 2.wav soundparms 1.1
+C 9 109760 48
+T m e t dm moh obj lib train "\r\n\t\taliascache bolt_snd_close
+C 17 115560 58
+T 1.1
+C 9 109760 48
+T m e t dm moh obj lib train "
+C 15 2720 857
+C 15 3859 4122
+T \r\n\t// Brutally MoHAA: rounds left in it, so it is topped up one by one, the bolt held open\r\n\treload_open kar98_bolt_open
+C 19 2120 42
+C 14 3660 85
+T ound bolt_snd_open
+C 20 4839 24
+T single kar98_bolt_hold.skc\r\n\t{\r
+C 21 5580 27
+T ound bolt_snd_round
+C 20 4839 28
+T kar98_bolt_clos
+C 22 5079 75
+T bolt_snd_close item
+C 20 9198 25
+C 23 9118 94
+T \r\n\r\n
+F 17281 5a0e8f88 models/weapons/mp40.tik
+C 10 0 177
+C 24 177 2303
+T aliascache mp40_snd_reload_short sound/weapons/foley/mp40_reload_short
+C 18 70800 80
+C 25 3360 51
+C 26 3760 95
+C 24 2624 45
+C 27 2512 92
+C 24 2754 13972
+T \r\n\t// Brutally MoHAA: only the magazine changed (Weapon::StartReloading), the bolt not heard\r\n\treload_short
+C 28 2455 157
+T _short item
+C 29 6756 45
+C 24 16760 76
+F 8391 a8f4588b models/weapons/mp44.tik
+C 30 0 177
+C 31 177 1774
+T 65\r\n\r\n\t\t
+C 32 3460 34
+C 31 1993 745
+T aliascache mp44_snd_reload_short sound/weapons/foley/mp44_reload_short
+C 33 61198 60
+T  dm moh obj train"
+C 34 2520 162
+T     
+C 32 4460 28
+C 27 2514 90
+C 31 3018 4819
+T \r\n\t// Brutally MoHAA: only the magazine changed (Weapon::StartReloading), the bolt not heard\r\n\treload_short
+C 31 3040 165
+T _short item
+C 35 9497 25
+C 30 7239 90
+T \r\n\r\n
+F 7663 1c27f1d2 models/weapons/thompsonsmg.tik
+C 36 0 191
+C 37 191 222
+T \r
+C 37 413 42
+C 27 355 281
+C 37 728 1727
+T aliascache thompson_snd_reload_short sound/weapons/foley/thompson_reload_short
+C 33 64678 61
+T  dm moh obj train"
+C 37 2451 145
+T \r\n{\r\nserver\r\n{\r\nentry shoot secondary\r\n}\r\n}\r
+C 37 2633 4435
+T \r\n\t// Brutally MoHAA: only the magazine changed (Weapon::StartReloading), the bolt not heard\r\n\treload_short
+C 37 2668 180
+T _short
+C 38 6840 45
+C 39 8797 78
+T \r\n
+F 4848 6199338d models/weapons/kar98/kar98_bolt_close.skc
+C 40 0 48
+D 40 48 rDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJVyMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAIhyMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhADJnBwLG9XYBW9jfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJLY/QLG9XYBI9HfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhABM9AALG9XYB/dLfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAN6xFALG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAIoETQLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAA==
+C 41 1540 26
+C 41 1560 40
+C 41 2080 64
+T enE\xc1\xdbn\x9c?\xa8\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xfd\x7f\xd4\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdbn\x9c?\xa8\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xfd\x7f\xd4\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdbn\x9c?\xa8\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xfd\x7f\xd4\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T \x9fi<\xc0\xdfe\x9c?\xad\xf2\xc4\xbf\x00\x00\x00\x00 \xd51?q\x1c\xd4\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T Z\xdf\x84\xbeMc\x9c?\xfc\xc0\xc0\xbf\x00\x00\x00\x00 \xd51?\x1bG\xd4\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T Z\xdf\x84\xbeMc\x9c?\x00\xc1\xc0\xbf\x00\x00\x00\x00 \xd51?\xfd\x7f\xd4\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T H.\x81\xbe\x95f\x9d?\x11g\xbb\xbf\x00\x00\x00\x00\x91\xe1-?;\xc7\xcf\xaf\x00\x00\x00\x00\xf5\xe2;
+C 41 1919 129
+C 41 2080 64
+T \x9c\xadN\xbe\x8a}\xa4?\x87\xf1\x95\xbf\x00\x00\x00\x00\xcd\xf4\x0f?\x0c\x05\xac\xaf\x00\x00\x00\x00\x9b\xb0S
+C 41 1919 129
+C 41 2080 64
+T HO\x1d\xbe\xd7\xbc\x80?S\xc21\xbf\x00\x00\x00\x00{\xb9\xdd>hy\x84\xaf\x00\x00\x00\x00\xff\xbff
+C 41 1919 129
+C 41 2080 64
+T u\xa7\xd8\xbdd\xb0+?B\r?\xbe\x00\x00\x00\x00\xcf\xa8\x96>\x94\x074\xaf\x00\x00\x00\x00}\xaat
+C 41 1919 129
+C 41 2080 64
+T \xd2*d\xbd\xf4\xc0\xab>\xcbH\x0c>\x00\x00\x00\x00 t\x18>q,\xb6\xae\x00\x00\x00\x00\x9d%}
+C 41 1919 129
+C 41 2080 64
+C 42 8160 320
+C 41 1540 26
+C 41 2458 38
+C 41 2080 64
+C 42 8160 320
+C 41 1540 26
+C 41 2458 38
+C 41 2080 64
+C 42 8160 96
+C 41 8480 128
+C 43 60400 64
+C 44 320 64
+C 45 25040 64
+C 41 8800 128
+F 17088 e34121d models/weapons/kar98/kar98_bolt_hold.skc
+C 46 0 48
+D 46 48 rDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAA==
+C 41 1540 26
+C 41 1560 40
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 65
+C 41 8480 128
+C 43 60400 64
+C 44 320 64
+C 45 25040 64
+C 41 8800 128
+F 4848 7960acfe models/weapons/kar98/kar98_bolt_open.skc
+C 40 0 48
+D 40 48 rDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJ5yMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJVyMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAIhyMgLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhADJnBwLG9XYBW9jfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAJLY/QLG9XYBI9HfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhABM9AALG9XYB/dLfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAN6xFALG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAAAArDOkAd6TDgLYzYsArNHhAIoETQLG9XYB59zfAAAAAAAAAAAAAAAAAAAAAAAAAA==
+C 41 1540 26
+C 41 1560 40
+C 41 2080 64
+C 41 1540 26
+C 42 2138 2454
+T \xc6|\x05?\x0cP@\xaf7\xf51/FqZ
+C 41 1919 129
+C 41 2080 64
+C 42 4800 20
+T \xd2\x9ca\xaf\xac\xc5P/\xa3\x83J
+C 41 1919 129
+C 41 2080 64
+C 42 5024 240
+T  \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 129
+C 41 2080 64
+T enE\xc1\xdcn\x9c?\xa0\xa0\xd3\xbf\x00\x00\x00\x00 \xd51?\xff\xff\xd3\xaf\x00\x00\x00\x00\xa8&8
+C 41 1919 65
+C 41 8480 128
+C 43 60400 64
+C 44 320 64
+C 45 25040 64
+C 41 8800 128
+F - - sound/weapons/foley/bar_reload_short.wav
+W 2.150 sound/weapons/foley/barreload1.wav
+F - - sound/weapons/foley/mp40_reload_short.wav
+W 1.900 sound/weapons/foley/mp40reload1a.wav
+F - - sound/weapons/foley/mp44_reload_short.wav
+W 1.920 sound/weapons/foley/mp44reload1.wav
+F - - sound/weapons/foley/thompson_reload_short.wav
+W 1.700 sound/weapons/foley/thompsonreload1a.wav

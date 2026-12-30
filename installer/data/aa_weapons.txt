@@ -1,0 +1,59 @@
+# aa_weapons: how profile/main/zzz_brutal_3_weapons.pk3 is put together from the files the player already has
+P profile/main/zzz_brutal_3_weapons.pk3
+S 2639 23845c82 GAME models/statweapons/mg42_gun.tik
+S 2647 40e19f3c HRRTM models/statweapons/mg42_gun.tik
+S 8006 f869a2d4 GAME models/weapons/bar.tik
+S 8652 118c0d3 HRRTM models/weapons/bar.tik
+S 8394 ae87ec18 IRONSIGHTS models/weapons/bar.tik
+S 7324 a134d1d0 GAME models/weapons/kar98.tik
+S 8093 f2c99d9a HRRTM models/weapons/kar98.tik
+S 7936 78b00784 IRONSIGHTS models/weapons/kar98.tik
+S 9210 86f3f83a GAME models/weapons/kar98.tik
+S 6880 1c81dff9 GAME models/weapons/kar98sniper.tik
+S 6984 4db87501 HRRTM models/weapons/kar98sniper.tik
+S 8481 1ac13361 GAME models/weapons/m1_garand.tik
+S 8988 ae6c6398 HRRTM models/weapons/m1_garand.tik
+S 7329 a47ec37f GAME models/weapons/mp44.tik
+S 7945 24ca9154 HRRTM models/weapons/mp44.tik
+S 9286 4e3ea7e7 GAME models/weapons/mp44.tik
+S 6971 e32e5771 GAME models/weapons/springfield.tik
+S 6984 fc8055a4 HRRTM models/weapons/springfield.tik
+F 2646 8aae01c7 models/statweapons/mg42_gun.tik
+C 0 0 688
+C 1 688 46
+T 9
+C 1 736 1911
+F 8652 9e5ef8c1 models/weapons/bar.tik
+C 2 0 166
+C 3 166 1658
+T 9
+C 4 1373 1451
+C 4 3060 200
+C 3 3476 5176
+F 8093 48f17c7 models/weapons/kar98.tik
+C 5 0 179
+C 6 179 1727
+T 90
+C 7 1456 797
+C 8 3840 154
+C 6 2859 5234
+F 6985 511f18e8 models/weapons/kar98sniper.tik
+C 9 0 191
+C 10 191 1239
+T 10
+C 10 1431 5553
+F 8988 95ad83a4 models/weapons/m1_garand.tik
+C 11 0 184
+C 12 184 1534
+T 90
+C 12 1720 7268
+F 7945 5304de36 models/weapons/mp44.tik
+C 13 0 177
+C 14 177 1774
+T 65\r\n\r\n\t\t
+C 15 3460 34
+C 14 1993 5952
+F 6984 5d264f7f models/weapons/springfield.tik
+C 16 0 191
+C 17 191 1201
+C 16 1379 5592

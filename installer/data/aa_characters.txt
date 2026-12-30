@@ -1,0 +1,22 @@
+# aa_characters: how profile/main/zzz_brutal_2_characters.pk3 is put together from the files the player already has
+P profile/main/zzz_brutal_2_characters.pk3
+S 6093 fda6abf8 HRRTM models/human/german_wehrmact_nco.tik
+S 3789 307a0c12 HRRTM models/human/ai_heer/heer_guard_mantel2.tik
+S 3100 5473fd33 HRRTM models/human/ai_heer/heer_officer_lt.tik
+S 3248 1e2cf890 HRRTM models/human/ai_heer_late/heer_mg_crew_camo.tik
+S 3417 18b05e0c HRRTM models/human/ai_nazi/elite_sentry_rear2.tik
+S 4507 e053e316 HRRTM models/human/ai_waffenss/ss_gasmask_schutze4_st2_mp44.tik
+F 6093 fda6abf8 models/human/german_wehrmact_nco2.tik
+C 0 0 6093
+F 6093 fda6abf8 models/human/german_wehrmact_nco3.tik
+C 0 0 6093
+F 3789 307a0c12 models/human/ai_heer/heer_guard_mantel2-1.tik
+C 1 0 3789
+F 3100 5473fd33 models/human/ai_heer/heer_officer_lt_p38.tik
+C 2 0 3100
+F 3248 1e2cf890 models/human/ai_heer_late/heer_mg_crew_camo-1.tik
+C 3 0 3248
+F 3417 18b05e0c models/human/ai_nazi/elite_sentry_rear2_p38.tik
+C 4 0 3417
+F 4507 e053e316 models/human/ai_waffenss/ss_gasmask_schutze4_mp44.tik
+C 5 0 4507
