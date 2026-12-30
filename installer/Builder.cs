@@ -2,9 +2,6 @@
 // Reads installer/data/*.txt (see installer/README.md for the format). C# 5: Windows PowerShell compiles it.
 using System;
 using System.Collections.Generic;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
@@ -144,7 +141,7 @@ public static class BrutalBuilder
             if (l.StartsWith("S ")) {
                 var p = l.Split(new[] { ' ' }, 5);
                 if (!byContent.ContainsKey(p[1] + ":" + p[2])) r.Add(p[3] + " " + p[4]);
-            } else if (l.StartsWith("W ") || l.StartsWith("I ")) {
+            } else if (l.StartsWith("W ")) {
                 string path = l.Substring(l.LastIndexOf(' ') + 1);
                 if (!lastByPath.ContainsKey(path)) r.Add("GAME " + path);
             }
@@ -155,6 +152,7 @@ public static class BrutalBuilder
     /// <summary>Builds one pack. Every file copied or changed is checked against its known checksum.</summary>
     public static int Build(string dataFile, string root)
     {
+        patchDir = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetFullPath(dataFile))), "patches");
         var src = new List<Entry>();
         string outFile = null, path = null, size = null, crc = null;
         MemoryStream cur = null;
@@ -206,9 +204,10 @@ public static class BrutalBuilder
                     var b = CutSound(Read(lastByPath[p[1]]), double.Parse(p[0], CultureInfo.InvariantCulture));
                     cur.Write(b, 0, b.Length);
                     break; }
-                case 'I': {
-                    var p = a.Split(new[] { ' ' }, 4);
-                    var b = Tint(Read(lastByPath[p[3]]), p[3], F(p[0]), F(p[1]), F(p[2]));
+                case 'R': {
+                    // recipe width height source dds patches red,green,blue,gain
+                    var p = a.Split(new[] { ' ' }, 8);
+                    var b = Texture(p, src[int.Parse(p[3])], p[4] == "-" ? null : src[int.Parse(p[4])], path);
                     cur.Write(b, 0, b.Length);
                     break; }
                 default: throw new InvalidDataException("unknown line: " + l);
@@ -224,7 +223,22 @@ public static class BrutalBuilder
         return count;
     }
 
-    static float F(string s) { return float.Parse(s, CultureInfo.InvariantCulture); }
+    static readonly Dictionary<string, byte[]> made = new Dictionary<string, byte[]>();
+    static string patchDir;
+
+    // the same texture is in several packs: it's made once
+    static byte[] Texture(string[] p, Entry s, Entry dds, string path)
+    {
+        string key = p[0] + p[1] + "x" + p[2] + Key(s.Size, s.Crc) + (dds == null ? "" : Key(dds.Size, dds.Crc)) + p[5] + p[6] + p[7] + path;
+        byte[] d;
+        if (made.TryGetValue(key, out d)) return d;
+        double[] tint = null;
+        if (p[6] != "-") tint = Array.ConvertAll(p[6].Split(','), x => double.Parse(x, CultureInfo.InvariantCulture));
+        byte[] patches = p[5] == "-" ? null : File.ReadAllBytes(Path.Combine(patchDir, p[5] + ".png"));
+        d = BrutalTextures.Make(p[0], int.Parse(p[1]), int.Parse(p[2]), Read(s), s.Path, dds == null ? null : Read(dds), dds == null ? null : dds.Path, p[7], tint, patches, path.EndsWith(".tga"));
+        made[key] = d;
+        return d;
+    }
 
     // the first seconds of a 16-bit wav, faded out: a magazine change without the bolt
     static byte[] CutSound(byte[] d, double seconds)
@@ -255,52 +269,5 @@ public static class BrutalBuilder
             o += 8 + len + (len & 1);
         }
         throw new InvalidDataException("no sound data");
-    }
-
-    // a texture in another colour, twice the size
-    static byte[] Tint(byte[] d, string path, float r, float g, float b)
-    {
-        using (Bitmap s = path.EndsWith(".tga") ? LoadTga(d) : new Bitmap(new MemoryStream(d)))
-        using (var t = new Bitmap(s.Width * 2, s.Height * 2, PixelFormat.Format24bppRgb))
-        using (var gr = Graphics.FromImage(t))
-        using (var at = new ImageAttributes()) {
-            at.SetColorMatrix(new ColorMatrix(new[] {
-                new[] { r, 0, 0, 0, 0 }, new[] { 0, g, 0, 0, 0 }, new[] { 0, 0, b, 0, 0 }, new float[] { 0, 0, 0, 1, 0 }, new float[] { 0, 0, 0, 0, 1 } }));
-            at.SetWrapMode(WrapMode.TileFlipXY);
-            gr.InterpolationMode = InterpolationMode.HighQualityBicubic;
-            gr.PixelOffsetMode = PixelOffsetMode.HighQuality;
-            gr.DrawImage(s, new Rectangle(0, 0, t.Width, t.Height), 0, 0, s.Width, s.Height, GraphicsUnit.Pixel, at);
-            ImageCodecInfo jpg = null;
-            foreach (var c in ImageCodecInfo.GetImageEncoders()) if (c.MimeType == "image/jpeg") jpg = c;
-            var q = new EncoderParameters(1);
-            q.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 92L);
-            var m = new MemoryStream();
-            t.Save(m, jpg, q);
-            return m.ToArray();
-        }
-    }
-
-    static Bitmap LoadTga(byte[] d)
-    {
-        int type = d[2], w = BitConverter.ToUInt16(d, 12), h = BitConverter.ToUInt16(d, 14), n = d[16] / 8, o = 18 + d[0];
-        if ((type != 2 && type != 10) || n < 3) throw new InvalidDataException("unsupported tga");
-        var px = new byte[w * h * 3];
-        int i = 0;
-        while (i < w * h) {
-            int run = 1; bool rle = false;
-            if (type == 10) { int c = d[o++]; run = (c & 127) + 1; rle = (c & 128) != 0; } else run = w * h;
-            for (int k = 0; k < run && i < w * h; k++, i++) {
-                px[i * 3] = d[o]; px[i * 3 + 1] = d[o + 1]; px[i * 3 + 2] = d[o + 2];
-                if (!rle) o += n;
-            }
-            if (rle) o += n;
-        }
-        bool top = (d[17] & 32) != 0;
-        var b = new Bitmap(w, h, PixelFormat.Format24bppRgb);
-        var l = b.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format24bppRgb);
-        for (int y = 0; y < h; y++)
-            System.Runtime.InteropServices.Marshal.Copy(px, (top ? y : h - 1 - y) * w * 3, new IntPtr(l.Scan0.ToInt64() + (long)y * l.Stride), w * 3);
-        b.UnlockBits(l);
-        return b;
     }
 }

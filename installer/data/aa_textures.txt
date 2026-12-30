@@ -1,0 +1,158 @@
+# aa_textures: how profile/main/zzz_brutal_5_textures.pk3 is put together from the files the player already has
+P profile/main/zzz_brutal_5_textures.pk3
+S 196652 5ac7e8e2 GAME textures/models/human/germanmaps/german_worker/worker_pants.tga
+S 174888 ccf06b12 GAME textures/models/human/germanmaps/german_worker/worker_pants.dds
+S 196652 ea56020a GAME textures/models/human/frenchmaps/resistance/brownpants.tga
+S 174888 2e0b7cc2 GAME textures/models/human/frenchmaps/resistance/brownpants.dds
+S 196652 48a7d919 GAME textures/models/human/frenchmaps/manon/manon_head.tga
+S 174888 dc39e1c2 GAME textures/models/human/frenchmaps/manon/manon_head.dds
+S 196652 ded508e0 GAME textures/models/human/frenchmaps/resistance/browncoat.tga
+S 174888 9c1a4427 GAME textures/models/human/frenchmaps/resistance/browncoat.dds
+S 196652 5b265971 GAME textures/models/human/frenchmaps/manon/manon_hands.tga
+S 174888 637e82c GAME textures/models/human/frenchmaps/manon/manon_hands.dds
+S 196652 90cf55a8 GAME textures/models/human/faces/jeff_c.tga
+S 174888 efd14085 GAME textures/models/human/faces/jeff_c.dds
+S 12332 c33e5107 GAME textures/models/gear/german_gear/helmet_inside.tga
+S 43816 23461157 GAME textures/models/gear/german_gear/helmet_inside.dds
+S 196652 4d0b6e7f GAME textures/models/human/faces/dolf_dirty.tga
+S 174888 8ce95405 GAME textures/models/human/faces/dolf_dirty.dds
+S 196652 b8aa6b99 GAME textures/models/human/faces/dolf.tga
+S 174888 bf7fe697 GAME textures/models/human/faces/dolf.dds
+S 196652 b50a4865 GAME textures/models/human/faces/dominik.tga
+S 174888 7be8ed6b GAME textures/models/human/faces/dominik.dds
+S 196652 a7576b45 GAME textures/models/human/faces/gustav.tga
+S 174888 4bf59911 GAME textures/models/human/faces/gustav.dds
+S 196652 9e6fdfe0 GAME textures/models/human/faces/hopper.tga
+S 174888 1a12b323 GAME textures/models/human/faces/hopper.dds
+S 196652 3ebee6e1 GAME textures/models/human/faces/jeff.tga
+S 174888 30a3b206 GAME textures/models/human/faces/jeff.dds
+S 196652 1e5d462f GAME textures/models/human/faces/maxwell.tga
+S 174888 a9b5061b GAME textures/models/human/faces/maxwell.dds
+S 196652 6291091e GAME textures/models/human/faces/old_dog.tga
+S 174888 26ea5295 GAME textures/models/human/faces/old_dog.dds
+S 196652 c4ca75d4 GAME textures/models/human/faces/paul_dirty.tga
+S 174888 cedc32da GAME textures/models/human/faces/paul_dirty.dds
+S 196652 94ed8d5d GAME textures/models/human/faces/roml.tga
+S 174888 435e1c71 GAME textures/models/human/faces/roml.dds
+S 196652 f3595270 GAME textures/models/human/faces/slick.tga
+S 174888 247a11fc GAME textures/models/human/faces/slick.dds
+S 196652 f193c789 GAME textures/models/human/faces/srg.tga
+S 174888 ce8c6388 GAME textures/models/human/faces/srg.dds
+S 196652 f48f06ff GAME textures/models/human/faces/tom.tga
+S 174888 efe9bf7a GAME textures/models/human/faces/tom.dds
+S 196652 e4be3eee GAME textures/models/human/faces/us_bob.tga
+S 174888 b550ef76 GAME textures/models/human/faces/us_bob.dds
+S 196652 910edafb GAME textures/models/human/faces/us_dave.tga
+S 174888 c530dc82 GAME textures/models/human/faces/us_dave.dds
+S 196652 b3273a43 GAME textures/models/human/faces/us_chance.tga
+S 174888 d7e5b531 GAME textures/models/human/faces/us_chance.dds
+S 196652 482a0451 GAME textures/models/human/faces/us_j.tga
+S 174888 eafc83f8 GAME textures/models/human/faces/us_j.dds
+S 196652 cbf9fdd4 GAME textures/models/human/faces/us_mike.tga
+S 174888 f46b5a4a GAME textures/models/human/faces/us_mike.dds
+S 196652 2eaa277f GAME textures/models/human/faces/us_north.tga
+S 174888 ee37de92 GAME textures/models/human/faces/us_north.dds
+S 196652 88c42f5d GAME textures/models/human/faces/us_powzer.tga
+S 174888 2543adf6 GAME textures/models/human/faces/us_powzer.dds
+S 196652 4fa7cc93 GAME textures/models/human/faces/us_senn.tga
+S 174888 b00429a1 GAME textures/models/human/faces/us_senn.dds
+S 196652 5506a92 GAME textures/models/human/faces/us_thomas.tga
+S 174888 2f695b1f GAME textures/models/human/faces/us_thomas.dds
+S 196652 64fa4a88 GAME textures/models/human/faces/us_z.tga
+S 174888 cc11f4e6 GAME textures/models/human/faces/us_z.dds
+S 196652 3024ae3c GAME textures/models/human/faces/wolfgang.tga
+S 174888 60cce78e GAME textures/models/human/faces/wolfgang.dds
+S 196652 4309d298 GAME textures/models/human/frenchmaps/resistance/greycoat.tga
+S 174888 e6d901ab GAME textures/models/human/frenchmaps/resistance/greycoat.dds
+S 196652 dd4a14b GAME textures/models/human/frenchmaps/resistance/greypants.tga
+S 174888 67896e7f GAME textures/models/human/frenchmaps/resistance/greypants.dds
+S 65580 afc7cc81 GAME textures/models/human/germanmaps/german_grenadier/shells.tga
+S 21968 e17264a9 GAME textures/models/human/germanmaps/german_grenadier/shells.dds
+S 49196 6e5b5669 GAME textures/models/human/germanmaps/shutzen_nco/ssncohat.tga
+S 43816 7a805a6d GAME textures/models/human/germanmaps/shutzen_nco/ssncohat.dds
+S 65580 ac35f931 GAME textures/models/human/germanmaps/tank_commander/l_gloves.tga
+S 87504 ca475e44 GAME textures/models/human/germanmaps/tank_commander/l_gloves.dds
+S 49196 f05540ae GAME textures/models/human/germanmaps/wintertroops/winterhelmet1.tga
+S 43816 7d939efb GAME textures/models/human/germanmaps/wintertroops/winterhelmet1.dds
+S 49196 4da07de5 GAME textures/models/items/bangalore.tga
+S 43848 7920eb22 GAME textures/models/items/bangalore.dds
+S 49196 8bb03e54 GAME textures/models/items/hedgebomb.tga
+S 43816 a37ad4e4 GAME textures/models/items/hedgebomb.dds
+F - - textures/models/human/germanmaps/german_worker/worker_pants.jpg
+R face 2048 2048 0 1 - - textures/models/human/germanmaps/german_worker/worker_pants
+F - - textures/models/human/frenchmaps/resistance/brownpants.jpg
+R face 2048 2048 2 3 - - textures/models/human/frenchmaps/resistance/brownpants
+F - - textures/models/human/frenchmaps/manon/manon_head.jpg
+R face 2048 2048 4 5 - - textures/models/human/frenchmaps/manon/manon_head
+F - - textures/models/human/frenchmaps/resistance/browncoat.jpg
+R face 2048 2048 6 7 - - textures/models/human/frenchmaps/resistance/browncoat
+F - - textures/models/human/frenchmaps/manon/manon_hands.jpg
+R face 2048 2048 8 9 - - textures/models/human/frenchmaps/manon/manon_hands
+F - - textures/models/human/faces/jeff_c.jpg
+R face 2048 2048 10 11 - - textures/models/human/faces/jeff_c
+F - - textures/models/gear/german_gear/helmet_inside.jpg
+R face 1024 1024 12 13 - - textures/models/gear/german_gear/helmet_inside
+F - - textures/models/human/faces/dolf_dirty.jpg
+R face 2048 2048 14 15 - - textures/models/human/faces/dolf_dirty
+F - - textures/models/human/faces/dolf.jpg
+R face 2048 2048 16 17 - - textures/models/human/faces/dolf
+F - - textures/models/human/faces/dominik.jpg
+R face 2048 2048 18 19 - - textures/models/human/faces/dominik
+F - - textures/models/human/faces/gustav.jpg
+R face 2048 2048 20 21 - - textures/models/human/faces/gustav
+F - - textures/models/human/faces/hopper.jpg
+R face 2048 2048 22 23 - - textures/models/human/faces/hopper
+F - - textures/models/human/faces/jeff.jpg
+R face 2048 2048 24 25 - - textures/models/human/faces/jeff
+F - - textures/models/human/faces/maxwell.jpg
+R face 2048 2048 26 27 - - textures/models/human/faces/maxwell
+F - - textures/models/human/faces/old_dog.jpg
+R face 2048 2048 28 29 - - textures/models/human/faces/old_dog
+F - - textures/models/human/faces/paul_dirty.jpg
+R face 2048 2048 30 31 - - textures/models/human/faces/paul_dirty
+F - - textures/models/human/faces/roml.jpg
+R face 2048 2048 32 33 - - textures/models/human/faces/roml
+F - - textures/models/human/faces/slick.jpg
+R face 2048 2048 34 35 - - textures/models/human/faces/slick
+F - - textures/models/human/faces/srg.jpg
+R face 2048 2048 36 37 - - textures/models/human/faces/srg
+F - - textures/models/human/faces/tom.jpg
+R face 2048 2048 38 39 - - textures/models/human/faces/tom
+F - - textures/models/human/faces/us_bob.jpg
+R face 2048 2048 40 41 - - textures/models/human/faces/us_bob
+F - - textures/models/human/faces/us_dave.jpg
+R face 2048 2048 42 43 - - textures/models/human/faces/us_dave
+F - - textures/models/human/faces/us_chance.jpg
+R face 2048 2048 44 45 - - textures/models/human/faces/us_chance
+F - - textures/models/human/faces/us_j.jpg
+R face 2048 2048 46 47 - - textures/models/human/faces/us_j
+F - - textures/models/human/faces/us_mike.jpg
+R face 2048 2048 48 49 - - textures/models/human/faces/us_mike
+F - - textures/models/human/faces/us_north.jpg
+R face 2048 2048 50 51 - - textures/models/human/faces/us_north
+F - - textures/models/human/faces/us_powzer.jpg
+R face 2048 2048 52 53 - - textures/models/human/faces/us_powzer
+F - - textures/models/human/faces/us_senn.jpg
+R face 2048 2048 54 55 - - textures/models/human/faces/us_senn
+F - - textures/models/human/faces/us_thomas.jpg
+R face 2048 2048 56 57 - - textures/models/human/faces/us_thomas
+F - - textures/models/human/faces/us_z.jpg
+R face 2048 2048 58 59 - - textures/models/human/faces/us_z
+F - - textures/models/human/faces/wolfgang.jpg
+R face 2048 2048 60 61 - - textures/models/human/faces/wolfgang
+F - - textures/models/human/frenchmaps/resistance/greycoat.jpg
+R face 2048 2048 62 63 - - textures/models/human/frenchmaps/resistance/greycoat
+F - - textures/models/human/frenchmaps/resistance/greypants.jpg
+R face 2048 2048 64 65 - - textures/models/human/frenchmaps/resistance/greypants
+F - - textures/models/human/germanmaps/german_grenadier/shells.tga
+R face 1024 1024 66 67 - - textures/models/human/germanmaps/german_grenadier/shells
+F - - textures/models/human/germanmaps/shutzen_nco/ssncohat.jpg
+R face 1024 1024 68 69 - - textures/models/human/germanmaps/shutzen_nco/ssncohat
+F - - textures/models/human/germanmaps/tank_commander/l_gloves.tga
+R face 1024 1024 70 71 - - textures/models/human/germanmaps/tank_commander/l_gloves
+F - - textures/models/human/germanmaps/wintertroops/winterhelmet1.jpg
+R face 1024 1024 72 73 - - textures/models/human/germanmaps/wintertroops/winterhelmet1
+F - - textures/models/items/bangalore.jpg
+R face 512 2048 74 75 - - textures/models/items/bangalore
+F - - textures/models/items/hedgebomb.jpg
+R face 1024 1024 76 77 - - textures/models/items/hedgebomb

@@ -36,7 +36,7 @@ ce36a7e4463a9c902ba44f28870483fb7fda438a  main/zuser-ironsights.pk3
 
 ## About the installer's data
 
-`installer/data` describes each file of the finished mod as "copy this part of a file you already have" plus our own additions. No file of the game or of the mods above is stored there. The new weapon animations are stored as differences from the original ones and are of no use without them.
+`installer/data` describes each file of the finished mod as "copy this part of a file you already have" plus our own additions. No file of the game or of the mods above is stored there. The textures are made on the player's computer from the original ones; the pockets and insignia in `installer/patches` are our own drawings. The new weapon animations are stored as differences from the original ones and are of no use without them.
 
 ## This project
 

@@ -187,6 +187,89 @@ S 1102 5a1a4ec5 GAME ui/hud_ammo_bomba.urc
 S 2232 f64f1906 GAME ui/hud_ammo_breda.urc
 S 2121 9f95538f HRRTM ui/hud_ammo_mp44.urc
 S 1992 22fa634f GAME ui/hud_ammo_kar98mortar.urc
+S 1048620 f6c68a74 GAME models/weapons/enfield/enfield.tga
+S 189646 e3d9cf2c GAME models/weapons/fg42/fg42.jpg
+S 1048620 560270b0 GAME models/weapons/g43/g43.tga
+S 175520 935fef16 GAME models/weapons/mosin_nagant/mosin_nagant.jpg
+S 1048620 52bdb7c2 GAME models/weapons/sten_smg/sten.tga
+S 1048620 5bf567a3 GAME models/weapons/svt_rifle/svt.tga
+S 32798 5e06c04a GAME textures/models/equipment/uk_pt_capt_helmet.jpg
+S 30845 351a6cfa GAME textures/models/equipment/uk_pt_helmet1.jpg
+S 11064 60ba9c4c GAME textures/models/equipment/uk_pt_helmet1.dds
+S 29979 a84ec4dd GAME textures/models/equipment/uk_pt_helmet2.jpg
+S 30616 f0ec6c59 GAME textures/models/equipment/uk_pt_helmet3.jpg
+S 11064 a0cfc326 GAME textures/models/equipment/uk_pt_helmet3.dds
+S 28367 9ee9f388 GAME textures/models/equipment/us_pt_helmet1.jpg
+S 29864 80abcfa8 GAME textures/models/equipment/us_pt_helmet2.jpg
+S 11064 c751d0a2 GAME textures/models/equipment/us_pt_helmet2.dds
+S 28336 fcae36ae GAME textures/models/equipment/us_pt_helmet3.jpg
+S 11064 76e65f4b GAME textures/models/equipment/us_pt_helmet3.dds
+S 60878 694d13ca GAME textures/models/gear/uk_gear/parachute_pack_uk.jpg
+S 4212 a64925ae GAME textures/models/gear/us_gear/barpouch_snw.jpg
+S 61122 b119c478 GAME textures/models/gear/us_gear/parachute_pack.jpg
+S 4186 35f5cadc GAME textures/models/gear/us_gear/riflebelt_snw.jpg
+S 16128 2f19bdf GAME textures/models/gear/us_gear/usequip_snw.jpg
+S 35220 8eee960d GAME textures/models/human/hands_snow1.jpg
+S 32047 f2ddaaf GAME textures/models/human/hands_snow2.jpg
+S 32374 2c85ee73 GAME textures/models/human/handsglove.jpg
+S 34245 ce1e52db GAME textures/models/human/pt_hands.jpg
+S 13173 d22e8fc9 GAME textures/models/human/brit-beret/beret.jpg
+S 50882 71fedef6 GAME textures/models/human/faces/soviet_pvt_1.jpg
+S 51485 199b37d6 GAME textures/models/human/faces/soviet_pvt_2.jpg
+S 54202 6a69c192 GAME textures/models/human/faces/soviet_pvt_3.jpg
+S 43832 b0e79b85 GAME textures/models/human/faces/soviet_pvt_3.dds
+S 86157 808c0f1c GAME textures/models/human/faces/srg_dirty.jpg
+S 174888 c294264f GAME textures/models/human/faces/srg_dirty.dds
+S 52003 928f1ec7 GAME textures/models/human/faces/uk_pt_1.jpg
+S 42208 362769d7 GAME textures/models/human/faces/uk_pt_2.jpg
+S 50465 bcd0c0b5 GAME textures/models/human/faces/uk_pt_3.jpg
+S 50893 57b7057b GAME textures/models/human/faces/uk_pt_4.jpg
+S 43832 495020ae GAME textures/models/human/faces/uk_pt_4.dds
+S 50842 93981a66 GAME textures/models/human/faces/uk_pt_5.jpg
+S 43832 4d1602d2 GAME textures/models/human/faces/uk_pt_5.dds
+S 59479 66e4eb07 GAME textures/models/human/faces/uk_pt_capt.jpg
+S 50918 6d8dc6cb GAME textures/models/human/faces/us_pt_1.jpg
+S 44876 4c68ba0e GAME textures/models/human/faces/us_pt_2.jpg
+S 43832 a4ca893e GAME textures/models/human/faces/us_pt_2.dds
+S 47843 df3f4ac GAME textures/models/human/faces/us_pt_3.jpg
+S 43832 23f39def GAME textures/models/human/faces/us_pt_3.dds
+S 41949 ac21f475 GAME textures/models/human/faces/us_snow_1.jpg
+S 45749 11d88e38 GAME textures/models/human/faces/us_snow_2.jpg
+S 39840 155b44fb GAME textures/models/human/faces/us_snow_3.jpg
+S 48719 200f9194 GAME textures/models/human/faces/us_snow_captain.jpg
+S 41583 9152e998 GAME textures/models/human/germanmaps/colonel/colonel_hat.jpg
+S 43832 de340056 GAME textures/models/human/germanmaps/colonel/colonel_hat.dds
+S 55868 e1601d0b GAME textures/models/human/germanmaps/colonel/pants_colonel.jpg
+S 99875 ec4e9db0 GAME textures/models/human/germanmaps/colonel/tunic_colonel.jpg
+S 87528 d6abf49d GAME textures/models/human/germanmaps/colonel/tunic_colonel.dds
+S 53650 6870cedc GAME textures/models/human/germanmaps/w/winterpants1_art.jpg
+S 56106 4b4705cd GAME textures/models/human/germanmaps/w/wintertop1_art.jpg
+S 33623 f7fec84a GAME textures/models/human/sovietmaps/corporal_helmet.jpg
+S 11064 ddd11a15 GAME textures/models/human/sovietmaps/corporal_helmet.dds
+S 47402 106cb424 GAME textures/models/human/sovietmaps/soviet_corporal_pants.jpg
+S 43832 5f8f0c87 GAME textures/models/human/sovietmaps/soviet_corporal_pants.dds
+S 119826 670490ff GAME textures/models/human/sovietmaps/soviet_corporal_tunic.jpg
+S 87528 706c0104 GAME textures/models/human/sovietmaps/soviet_corporal_tunic.dds
+S 86267 c563cff1 GAME textures/models/human/sovietmaps/soviet_infantry_pants.jpg
+S 179289 2d38caab GAME textures/models/human/sovietmaps/soviet_infantry_tunic.jpg
+S 73914 f197b907 GAME textures/models/human/sovietmaps/soviet_officer_pants.jpg
+S 43832 323db71f GAME textures/models/human/sovietmaps/soviet_officer_pants.dds
+S 157167 2864b33e GAME textures/models/human/sovietmaps/soviet_officer_tunic.jpg
+S 87528 571437b0 GAME textures/models/human/sovietmaps/soviet_officer_tunic.dds
+S 186727 4e0c3b3b GAME textures/models/human/uk_paratrooper/uk_air_pt_coat.jpg
+S 174471 2cb2687a GAME textures/models/human/uk_paratrooper/uk_air_pt_pants.jpg
+S 12465 796708b2 GAME textures/models/human/usmaps/insignia/av_ltnt_cap_snw.jpg
+S 12857 e1b53d43 GAME textures/models/human/usmaps/insignia/hbt_pfc_snw.jpg
+S 13215 cfd6b74 GAME textures/models/human/usmaps/insignia/medic_pfc_snw.jpg
+S 14370 21e41a4 GAME textures/models/human/usmaps/ranger/captain_snw.jpg
+S 53000 6bb7cc9c GAME textures/models/human/usmaps/ranger/hbt_jacket_snw.jpg
+S 112420 cde99b47 GAME textures/models/human/usmaps/ranger/ranger_assaultvest_snw.jpg
+S 14665 6245eaec GAME textures/models/human/usmaps/ranger/us_medic_snow_helmet1.jpg
+S 52498 f6131fde GAME textures/models/weapons/mg42_tripod.jpg
+S 1048620 78969203 GAME textures/models/weapons/mg42.tga
+S 79124 a5d25b2a GAME textures/models/weapons/nagentrevolver.jpg
+S 1048620 f7b829b6 GAME textures/models/weapons/ppsh_smg.tga
+S 261724 27b4ffd9 GAME textures/models/weapons/webley.jpg
 F 52050 6c2b8336 global/mike_legs.st
 C 0 0 52050
 F 67178 de9bac57 global/mike_torso.st
@@ -4644,5 +4727,137 @@ C 184 1680 321
 C 185 1957 117
 C 186 1640 81
 T }\r\n\r\n\r\nend.\r\n
+F - - models/weapons/enfield/enfield.jpg
+R gun 2048 2048 187 - - - enfield
 F - - models/weapons/fg42/ex_fg42.jpg
-I 1.5 1.4 1.3 models/weapons/fg42/fg42.jpg
+R gun 2048 2048 188 - - - fg42
+F - - models/weapons/g43/g43.tga
+R gun 2048 2048 189 - - - g43
+F - - models/weapons/mosin_nagant/mosin_nagant.jpg
+R gun 2048 2048 190 - - - mosin_nagant
+F - - models/weapons/sten_smg/sten.jpg
+R gun 2048 2048 191 - - - sten
+F - - models/weapons/svt_rifle/svt.jpg
+R gun 2048 2048 192 - - - svt
+F - - textures/models/equipment/uk_pt_capt_helmet.jpg
+R cloth 512 512 193 - - - textures/models/equipment/uk_pt_capt_helmet
+F - - textures/models/equipment/uk_pt_helmet1.jpg
+R cloth 512 512 194 195 - - textures/models/equipment/uk_pt_helmet1
+F - - textures/models/equipment/uk_pt_helmet2.jpg
+R cloth 512 512 196 - - - textures/models/equipment/uk_pt_helmet2
+F - - textures/models/equipment/uk_pt_helmet3.jpg
+R cloth 512 512 197 198 - - textures/models/equipment/uk_pt_helmet3
+F - - textures/models/equipment/us_pt_helmet1.jpg
+R cloth 512 512 199 - - - textures/models/equipment/us_pt_helmet1
+F - - textures/models/equipment/us_pt_helmet2.jpg
+R cloth 512 512 200 201 - - textures/models/equipment/us_pt_helmet2
+F - - textures/models/equipment/us_pt_helmet3.jpg
+R cloth 512 512 202 203 - - textures/models/equipment/us_pt_helmet3
+F - - textures/models/gear/uk_gear/parachute_pack_uk.jpg
+R cloth 1024 1024 204 - - - textures/models/gear/uk_gear/parachute_pack_uk
+F - - textures/models/gear/us_gear/barpouch_snw.jpg
+R cloth 256 256 205 - - - textures/models/gear/us_gear/barpouch_snw
+F - - textures/models/gear/us_gear/parachute_pack.jpg
+R cloth 1024 1024 206 - - - textures/models/gear/us_gear/parachute_pack
+F - - textures/models/gear/us_gear/riflebelt_snw.jpg
+R cloth 256 256 207 - - - textures/models/gear/us_gear/riflebelt_snw
+F - - textures/models/gear/us_gear/usequip_snw.jpg
+R cloth 512 512 208 - - - textures/models/gear/us_gear/usequip_snw
+F - - textures/models/human/hands_snow1.jpg
+R cloth 1024 1024 209 - - - textures/models/human/hands_snow1
+F - - textures/models/human/hands_snow2.jpg
+R cloth 1024 1024 210 - - - textures/models/human/hands_snow2
+F - - textures/models/human/handsglove.jpg
+R cloth 1024 1024 211 - - - textures/models/human/handsglove
+F - - textures/models/human/pt_hands.jpg
+R cloth 1024 1024 212 - - - textures/models/human/pt_hands
+F - - textures/models/human/brit-beret/beret.jpg
+R cloth 512 512 213 - - - textures/models/human/brit-beret/beret
+F - - textures/models/human/faces/soviet_pvt_1.jpg
+R cloth 1024 1024 214 - - - textures/models/human/faces/soviet_pvt_1
+F - - textures/models/human/faces/soviet_pvt_2.jpg
+R cloth 1024 1024 215 - - - textures/models/human/faces/soviet_pvt_2
+F - - textures/models/human/faces/soviet_pvt_3.jpg
+R cloth 1024 1024 216 217 - - textures/models/human/faces/soviet_pvt_3
+F - - textures/models/human/faces/srg_dirty.jpg
+R cloth 1024 1024 218 219 - - textures/models/human/faces/srg_dirty
+F - - textures/models/human/faces/uk_pt_1.jpg
+R cloth 1024 1024 220 - - - textures/models/human/faces/uk_pt_1
+F - - textures/models/human/faces/uk_pt_2.jpg
+R cloth 1024 1024 221 - - - textures/models/human/faces/uk_pt_2
+F - - textures/models/human/faces/uk_pt_3.jpg
+R cloth 1024 1024 222 - - - textures/models/human/faces/uk_pt_3
+F - - textures/models/human/faces/uk_pt_4.jpg
+R cloth 1024 1024 223 224 - - textures/models/human/faces/uk_pt_4
+F - - textures/models/human/faces/uk_pt_5.jpg
+R cloth 1024 1024 225 226 - - textures/models/human/faces/uk_pt_5
+F - - textures/models/human/faces/uk_pt_capt.jpg
+R cloth 1024 1024 227 - - - textures/models/human/faces/uk_pt_capt
+F - - textures/models/human/faces/us_pt_1.jpg
+R cloth 1024 1024 228 - - - textures/models/human/faces/us_pt_1
+F - - textures/models/human/faces/us_pt_2.jpg
+R cloth 1024 1024 229 230 - - textures/models/human/faces/us_pt_2
+F - - textures/models/human/faces/us_pt_3.jpg
+R cloth 1024 1024 231 232 - - textures/models/human/faces/us_pt_3
+F - - textures/models/human/faces/us_snow_1.jpg
+R cloth 1024 1024 233 - - - textures/models/human/faces/us_snow_1
+F - - textures/models/human/faces/us_snow_2.jpg
+R cloth 1024 1024 234 - - - textures/models/human/faces/us_snow_2
+F - - textures/models/human/faces/us_snow_3.jpg
+R cloth 1024 1024 235 - - - textures/models/human/faces/us_snow_3
+F - - textures/models/human/faces/us_snow_captain.jpg
+R cloth 1024 1024 236 - - - textures/models/human/faces/us_snow_captain
+F - - textures/models/human/faces/us_snow_medic.jpg
+R cloth 1024 1024 233 - - - textures/models/human/faces/us_snow_medic
+F - - textures/models/human/germanmaps/colonel/colonel_hat.jpg
+R cloth 1024 1024 237 238 - - textures/models/human/germanmaps/colonel/colonel_hat
+F - - textures/models/human/germanmaps/colonel/pants_colonel.jpg
+R cloth 1024 1024 239 - - - textures/models/human/germanmaps/colonel/pants_colonel
+F - - textures/models/human/germanmaps/colonel/tunic_colonel.jpg
+R cloth 2048 1024 240 241 - - textures/models/human/germanmaps/colonel/tunic_colonel
+F - - textures/models/human/germanmaps/w/winterpants1_art.jpg
+R cloth 1024 1024 242 - - - textures/models/human/germanmaps/w/winterpants1_art
+F - - textures/models/human/germanmaps/w/wintertop1_art.jpg
+R cloth 1024 1024 243 - - - textures/models/human/germanmaps/w/wintertop1_art
+F - - textures/models/human/sovietmaps/corporal_helmet.jpg
+R cloth 512 512 244 245 - - textures/models/human/sovietmaps/corporal_helmet
+F - - textures/models/human/sovietmaps/soviet_corporal_pants.jpg
+R cloth 1024 1024 246 247 - - textures/models/human/sovietmaps/soviet_corporal_pants
+F - - textures/models/human/sovietmaps/soviet_corporal_tunic.jpg
+R cloth 2048 1024 248 249 - - textures/models/human/sovietmaps/soviet_corporal_tunic
+F - - textures/models/human/sovietmaps/soviet_infantry_pants.jpg
+R cloth 1024 1024 250 - - - textures/models/human/sovietmaps/soviet_infantry_pants
+F - - textures/models/human/sovietmaps/soviet_infantry_tunic.jpg
+R cloth 2048 1024 251 - 5 - textures/models/human/sovietmaps/soviet_infantry_tunic
+F - - textures/models/human/sovietmaps/soviet_officer_pants.jpg
+R cloth 1024 1024 252 253 - - textures/models/human/sovietmaps/soviet_officer_pants
+F - - textures/models/human/sovietmaps/soviet_officer_tunic.jpg
+R cloth 2048 1024 254 255 - - textures/models/human/sovietmaps/soviet_officer_tunic
+F - - textures/models/human/uk_paratrooper/uk_air_pt_coat.jpg
+R cloth 2048 2048 256 - - - textures/models/human/uk_paratrooper/uk_air_pt_coat
+F - - textures/models/human/uk_paratrooper/uk_air_pt_pants.jpg
+R cloth 2048 2048 257 - - - textures/models/human/uk_paratrooper/uk_air_pt_pants
+F - - textures/models/human/usmaps/insignia/av_ltnt_cap_snw.jpg
+R cloth 512 512 258 - - - textures/models/human/usmaps/insignia/av_ltnt_cap_snw
+F - - textures/models/human/usmaps/insignia/hbt_pfc_snw.jpg
+R cloth 512 512 259 - - - textures/models/human/usmaps/insignia/hbt_pfc_snw
+F - - textures/models/human/usmaps/insignia/medic_pfc_snw.jpg
+R cloth 512 512 260 - - - textures/models/human/usmaps/insignia/medic_pfc_snw
+F - - textures/models/human/usmaps/ranger/captain_snw.jpg
+R cloth 512 512 261 - - - textures/models/human/usmaps/ranger/captain_snw
+F - - textures/models/human/usmaps/ranger/hbt_jacket_snw.jpg
+R cloth 1024 1024 262 - - - textures/models/human/usmaps/ranger/hbt_jacket_snw
+F - - textures/models/human/usmaps/ranger/ranger_assaultvest_snw.jpg
+R cloth 2048 1024 263 - - - textures/models/human/usmaps/ranger/ranger_assaultvest_snw
+F - - textures/models/human/usmaps/ranger/us_medic_snow_helmet1.jpg
+R cloth 512 512 264 - - - textures/models/human/usmaps/ranger/us_medic_snow_helmet1
+F - - textures/models/weapons/mg42_tripod.jpg
+R gun 1024 1024 265 - - - mg42_tripod
+F - - textures/models/weapons/mg42.tga
+R gun 2048 2048 266 - - - mg42
+F - - textures/models/weapons/nagentrevolver.jpg
+R gun 1024 1024 267 - - - nagentrevolver
+F - - textures/models/weapons/ppsh_smg.jpg
+R gun 2048 2048 268 - - - ppsh_smg
+F - - textures/models/weapons/webley.jpg
+R gun 2048 2048 269 - - - webley

@@ -12,6 +12,7 @@ It joins the gore, wounds and ragdolls of Brutal Assault with co-op for the camp
 - Rounds with a flight time and a drop, going through people as far as their cartridge takes them
 - Rifle and machine gun damage closer to the real cartridges
 - Reloading that depends on the magazine: rounds in the chamber, bolt-action rifles topped up one round at a time
+- Sharper character, uniform and weapon textures in period colours, with pockets and patches: the installer makes them on your computer from your own copies
 - A key for striking with the rifle butt (`V`), aiming down the sights, lying prone
 - Soldiers dressed for the place and the year in the expansions; some German paratroopers in Italy carry the FG 42, and you can pick it up
 
@@ -40,6 +41,8 @@ The installer compares files by their contents, so the archives may have other n
 1. Download the release zip and extract it anywhere, for example into a new folder inside the game folder.
 2. Run `installer\Install.cmd`. If it doesn't find the game, it asks for its folder.
 3. Start the game with one of the new launchers: **Brutal Assault**, **Brutal Breakthrough**, **Brutal Spearhead** or **Brutal Co-op**.
+
+The installer takes about a minute, longer on older computers: it makes 179 textures out of the original ones. The packs take about 175 MB.
 
 The installer only reads the original game files. Everything new goes into a `BrutalCoop` folder, four launchers in the game folder and their desktop shortcuts. Settings and saves are kept in `BrutalCoop` too, apart from those of the original game.
 
@@ -74,7 +77,7 @@ Open the console with `Insert`.
 - Bodies may lie a little differently for each player.
 - There is no slow-motion kill cam in co-op.
 - Co-op hands out the weapons by mission; you can't pick them in the menu.
-- The Italian and British uniforms and the FG 42 use recoloured textures of the original game.
+- The sharper textures are enlarged and recoloured from the originals; they hold no detail that wasn't there.
 
 ## Building the engine
 

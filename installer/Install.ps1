@@ -24,7 +24,7 @@ try {
     if (-not (Test-Path -LiteralPath (Join-Path $bin 'openmohaa.exe'))) { throw 'installer\bin\openmohaa.exe is missing. Download the release, or build the engine first (see README.md).' }
 
     Add-Type -AssemblyName System.Drawing, System.IO.Compression, System.IO.Compression.FileSystem
-    Add-Type -Path (Join-Path $here 'Builder.cs') -ReferencedAssemblies System.Drawing, System.IO.Compression, System.IO.Compression.FileSystem
+    Add-Type -Path (Join-Path $here 'Builder.cs'), (Join-Path $here 'Textures.cs') -ReferencedAssemblies System.Core, System.Drawing, System.IO.Compression, System.IO.Compression.FileSystem
 
     Write-Host "Game folder: $GameDir"
     Write-Host 'Reading the archives...'
@@ -34,7 +34,7 @@ try {
 
     $needs = @{ GAME = 'the original game or its expansion'; HRRTM = 'HiRes Realism Mod v1.01 (HRRTM)'; HZM = 'HaZardModding Co-op Mod'; LOCKNLOAD = "Lock 'n Load"; IRONSIGHTS = 'the Iron Sights mods' }
     $sets = @(
-        @{ Data = 'aa_compat', 'aa_characters', 'aa_weapons', 'aa_reloads'; Name = 'Allied Assault'; Dir = 'main' },
+        @{ Data = 'aa_compat', 'aa_characters', 'aa_weapons', 'aa_reloads', 'aa_textures'; Name = 'Allied Assault'; Dir = 'main' },
         @{ Data = , 'breakthrough'; Name = 'Breakthrough'; Dir = 'maintt' },
         @{ Data = , 'spearhead'; Name = 'Spearhead'; Dir = 'mainta' },
         @{ Data = , 'coop_aa_breakthrough'; Name = 'Co-op: Allied Assault and Breakthrough'; Dir = 'maintt' },
@@ -55,6 +55,7 @@ try {
     foreach ($d in 'bin', 'profile\main', 'profile-coop\main') { New-Item -ItemType Directory -Force -Path (Join-Path $root $d) | Out-Null }
     Copy-Item -Path (Join-Path $bin '*') -Destination (Join-Path $root 'bin') -Recurse -Force
     foreach ($d in 'profile\main', 'profile-coop\main') { Copy-Item -Path (Join-Path $here 'assets\*.pk3') -Destination (Join-Path $root $d) -Force }
+    Write-Host 'Making the textures and packs. This takes a minute or two.'
     foreach ($s in $ready) {
         Write-Host "Preparing $($s.Name)..."
         foreach ($d in $s.Data) { $c = [BrutalBuilder]::Build((Join-Path $here "data\$d.txt"), $root); Write-Host "  $d`: $c files" }
