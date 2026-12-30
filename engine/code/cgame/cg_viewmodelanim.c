@@ -398,6 +398,9 @@ void CG_ViewModelAnimation(refEntity_t *pModel)
         case VM_ANIM_RELOAD_SINGLE:
             pszAnimSuffix = "reload_single";
             break;
+        case VM_ANIM_RELOAD_OPEN:
+            pszAnimSuffix = "reload_open";
+            break;
         case VM_ANIM_RELOAD_END:
             pszAnimSuffix = "reload_end";
             break;
@@ -455,6 +458,11 @@ void CG_ViewModelAnimation(refEntity_t *pModel)
         cgi.anim->g_iCurrentVMAnimSlot = (cgi.anim->g_iCurrentVMAnimSlot + 1) % MAX_FRAMEINFOS;
         cgi.anim->g_VMFrameInfo[cgi.anim->g_iCurrentVMAnimSlot].index = cgi.Anim_NumForName(pTiki, szAnimName);
 
+        if (cgi.anim->g_VMFrameInfo[cgi.anim->g_iCurrentVMAnimSlot].index == -1 && cgi.anim->g_iLastVMAnim == VM_ANIM_CHARGE) {
+            // Brutally MoHAA: a gun with no pose of its own for walking is held as it is standing
+            Com_sprintf(szAnimName, sizeof(szAnimName), "%s_idle", AnimPrefixList[iAnimPrefixIndex]);
+            cgi.anim->g_VMFrameInfo[cgi.anim->g_iCurrentVMAnimSlot].index = cgi.Anim_NumForName(pTiki, szAnimName);
+        }
         if (cgi.anim->g_VMFrameInfo[cgi.anim->g_iCurrentVMAnimSlot].index == -1) {
             cgi.anim->g_VMFrameInfo[cgi.anim->g_iCurrentVMAnimSlot].index = cgi.Anim_NumForName(pTiki, "idle");
             cgi.DPrintf("Warning: Couldn't find view model animation %s\n", szAnimName);

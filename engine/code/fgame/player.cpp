@@ -11940,6 +11940,8 @@ qboolean Player::ViewModelAnim(str anim, qboolean force_restart, qboolean bFullA
         viewModelAnim = VM_ANIM_RELOAD;
     } else if (!Q_stricmp(anim, "reload_single")) {
         viewModelAnim = VM_ANIM_RELOAD_SINGLE;
+    } else if (!Q_stricmp(anim, "reload_open")) {
+        viewModelAnim = VM_ANIM_RELOAD_OPEN;
     } else if (!Q_stricmp(anim, "reload_end")) {
         viewModelAnim = VM_ANIM_RELOAD_END;
     } else if (!Q_stricmp(anim, "pullout")) {

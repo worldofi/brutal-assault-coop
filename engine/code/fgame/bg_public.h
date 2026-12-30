@@ -163,6 +163,8 @@ extern "C" {
         VM_ANIM_IDLE_0,
         VM_ANIM_IDLE_1,
         VM_ANIM_IDLE_2,
+        // Brutally MoHAA: the bolt opened to load one by one ("charge" is how the gun is held walking)
+        VM_ANIM_RELOAD_OPEN,
     };
 
     // su44: playerState_t::activeItems[8] slots

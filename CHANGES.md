@@ -9,6 +9,7 @@ Based on Brutal Assault v0.29 (source commit `974524d7`), changed in December 20
 - Reloads that depend on what is left in the magazine, one by one for bolt-action rifles (`g_reloadChamber`)
 - A separate key for striking with the gun, since the right mouse button aims
 - Aiming down the sights fitted to the HRRTM weapons (`cg_adsHrrtm`)
+- 0.1.2: the front sight of the Kar98, the BAR and the Mosin-Nagant stands in the rear notch, and the bolt-action rifles stay on target while walking (Shift). Opening the bolt to load one by one has an animation of its own, `reload_open`
 
 ## Bodies
 - The dead stay as ragdolls instead of being replaced by static bodies

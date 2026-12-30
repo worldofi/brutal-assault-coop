@@ -46,7 +46,7 @@ static const adsGun_t adsGuns[] = {
     {"MP40", {13.4f, -1.7f, -11.2f}, {54.7f, -1.71f, -12.2f}, 12.0f, 0.0f},
     {"Mauser KAR 98K", {20.0f, -1.51f, -10.3f}, {84.0f, -1.43f, -11.4f}, 14.0f, 0.0f},
     {"Moschetto", {13.9f, -0.02f, -9.1f}, {57.6f, 1.14f, -8.9f}, 12.0f, 0.0f},
-    {"Mosin Nagant Rifle", {28.3f, -2.08f, -9.65f}, {87.5f, -1.7f, -9.9f}, 16.0f, 0.0f},
+    {"Mosin Nagant Rifle", {28.3f, -2.08f, -9.38f}, {87.6f, -1.73f, -8.81f}, 16.0f, 0.0f},
     {"Nagant Revolver", {4.8f, -1.35f, -7.0f}, {22.0f, -1.42f, -7.4f}, 16.0f, 0.0f},
     {"PPSH SMG", {5.3f, 0.44f, -10.8f}, {39.0f, 0.45f, -11.6f}, 10.0f, 0.0f},
     {"Shotgun", {5.0f, -2.7f, -8.2f}, {66.5f, -2.6f, -9.4f}, 12.0f, -6.0f},
@@ -66,12 +66,12 @@ static const adsGun_t adsGuns[] = {
 // Measured on the installed Hi-Res Realism meshes in their held pose.
 // The same TIKI paths are used by the stock meshes, so the profile opts in.
 static const adsGun_t adsHrrtmGuns[] = {
-    {"BAR",                {-1.4f, -1.16f, -7.88f}, {77.25f, -2.40f, -8.67f},  9.0f, 0.0f},
+    {"BAR",                {-1.4f, -1.13f, -8.28f}, {77.20f, -2.31f, -8.24f},  9.0f, 0.0f},
     {"Colt 45",            {2.20f, -0.72f, -6.64f}, {21.55f, -0.96f, -6.56f}, 16.0f, 0.0f},
     {"Hi-Standard Silenced",{1.09f, -0.89f, -6.38f}, {44.56f, -0.88f, -6.29f}, 16.0f, 0.0f},
     {"M1 Garand",          {6.06f, -1.81f, -11.37f},{83.12f, -1.62f, -11.39f}, 9.0f, 0.0f},
     {"MP40",               {13.36f,-2.27f, -11.53f},{54.10f, -1.81f, -11.37f},12.0f, 0.0f},
-    {"Mauser KAR 98K",     {35.36f,-1.54f, -10.62f},{82.65f, -1.58f, -10.89f},14.0f, 0.0f},
+    {"Mauser KAR 98K",     {28.70f,-1.54f, -11.06f},{83.30f, -1.58f, -11.04f},14.0f, 0.0f},
     {"Shotgun",            {3.55f, -2.62f, -7.70f}, {66.94f, -1.20f, -9.13f}, 12.0f, -6.0f},
     {"StG 44",             {12.55f,-2.31f, -13.91f},{52.66f, -2.71f, -12.98f},12.0f, 0.0f},
     {"Thompson",           {-12.36f,-2.21f,-10.62f},{40.35f, -1.65f, -10.56f},10.0f, 0.0f},
@@ -129,7 +129,7 @@ static qboolean Ads_Wanted(void)
 
     switch (ps->iViewModelAnim) {
     case VM_ANIM_DISABLED:
-    case VM_ANIM_CHARGE:
+    case VM_ANIM_RELOAD_OPEN:
     case VM_ANIM_FIRE_SECONDARY:
     case VM_ANIM_RELOAD:
     case VM_ANIM_RELOAD_SINGLE:
@@ -309,8 +309,8 @@ static void Ads_Kick(refEntity_t *arms, int iTag, vec3_t kickOrigin, vec3_t kick
 
     VectorClear(kickOrigin);
     AxisClear(kickAxis);
-    if (!adsRest || cg.snap->ps.iViewModelAnim == VM_ANIM_IDLE) {
-        // (at rest there's none. What is left of the last shot's as the arms settle goes with it)
+    if (!adsRest || cg.snap->ps.iViewModelAnim == VM_ANIM_IDLE || cg.snap->ps.iViewModelAnim == VM_ANIM_CHARGE) {
+        // (at rest, or held for walking, there's none. What is left of the last shot's as the arms settle goes with it)
         return;
     }
 
