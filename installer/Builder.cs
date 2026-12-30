@@ -149,6 +149,57 @@ public static class BrutalBuilder
         return r.ToArray();
     }
 
+    static bool Matters(string path)
+    {
+        foreach (string x in new[] { ".scr", ".tik", ".st", ".skc", ".skd", ".shader", ".urc" }) if (path.EndsWith(x)) return true;
+        return path.EndsWith(".txt") && path.StartsWith("models/player/");
+    }
+
+    /// <summary>
+    /// Archives that are neither the game's nor a mod this one needs: "folder/name|files that may get in the way|all files|an example".
+    /// A file gets in the way when it changes how the game works (not just a picture or a sound), takes the place
+    /// of one from the game or a needed mod, and this mod has no version of its own that goes first.
+    /// </summary>
+    public static string[] Extras(string gameDir, string dataDir)
+    {
+        var needed = new HashSet<string>(); var ours = new Dictionary<string, HashSet<string>>();
+        foreach (string f in Directory.GetFiles(dataDir, "*.txt")) {
+            HashSet<string> to = null;
+            foreach (string l in File.ReadAllLines(f, Latin1)) {
+                if (l.StartsWith("P ")) {
+                    string dir = l.Substring(2).Split('/')[1] + (l.Contains("profile-coop") ? "+" : "");
+                    if (!ours.TryGetValue(dir, out to)) ours[dir] = to = new HashSet<string>();
+                } else if (l.StartsWith("F ")) to.Add(l.Split(new[] { ' ' }, 4)[3]);
+                else if (l.StartsWith("S ")) { var p = l.Split(new[] { ' ' }, 5); needed.Add(p[1] + ":" + p[2]); }
+            }
+        }
+        var archives = new Dictionary<string, List<Entry>>();
+        foreach (var e in entries) { List<Entry> l; if (!archives.TryGetValue(e.Archive, out l)) archives[e.Archive] = l = new List<Entry>(); l.Add(e); }
+        var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string a in archives.Keys) {
+            string n = Path.GetFileName(a).ToLowerInvariant();
+            if (System.Text.RegularExpressions.Regex.IsMatch(n, @"^pak\d\w*\.pk3$") || n.Contains("hrrtm_pak") || n.Contains("co-op_hzm_mod")) known.Add(a);
+            else if (n.Contains("ironsight")) foreach (var e in archives[a]) if (needed.Contains(Key(e.Size, e.Crc))) { known.Add(a); break; }
+        }
+        var standard = new HashSet<string>();
+        foreach (string a in known) foreach (var e in archives[a]) standard.Add(e.Path);
+        var r = new List<string>();
+        foreach (var a in archives) {
+            if (known.Contains(a.Key)) continue;
+            string dir = Path.GetFileName(Path.GetDirectoryName(a.Key)).ToLowerInvariant(), example = ""; int bad = 0;
+            HashSet<string> one, two;
+            ours.TryGetValue(dir, out one); ours.TryGetValue(dir + "+", out two);
+            foreach (var e in a.Value) {
+                if (!Matters(e.Path) || !(standard.Contains(e.Path) || e.Path.EndsWith(".shader"))) continue;
+                if ((one == null || one.Contains(e.Path)) && (two == null || two.Contains(e.Path))) continue;
+                if (bad++ == 0) example = e.Path;
+            }
+            r.Add(dir + "/" + Path.GetFileName(a.Key) + "|" + bad + "|" + a.Value.Count + "|" + example);
+        }
+        r.Sort(StringComparer.OrdinalIgnoreCase);
+        return r.ToArray();
+    }
+
     /// <summary>Builds one pack. Every file copied or changed is checked against its known checksum.</summary>
     public static int Build(string dataFile, string root)
     {

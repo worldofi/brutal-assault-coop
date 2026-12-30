@@ -32,6 +32,20 @@ try {
     Write-Host "  $n files"
     foreach ($l in [BrutalBuilder]::Log) { Write-Host "  $l" -ForegroundColor DarkYellow }
 
+    $extras = @([BrutalBuilder]::Extras($GameDir, (Join-Path $here 'data')))
+    if ($extras.Count) {
+        Write-Host ''
+        Write-Host 'Other mods found. This mod was made without them:' -ForegroundColor Yellow
+        foreach ($x in $extras) {
+            $p = $x -split '\|'
+            if ([int]$p[1]) { Write-Host "  MAY CAUSE TROUBLE  $($p[0]) - changes $($p[1]) scripts, models or animations, for example $($p[3])" -ForegroundColor Yellow }
+            else { Write-Host "  probably harmless  $($p[0])" }
+        }
+        Write-Host '  If aiming, reloading or a mission goes wrong, move those that may cause trouble out of the game folder and run the installer again.'
+        Write-Host '  In co-op, everybody should have the same mods.'
+        Write-Host ''
+    }
+
     $needs = @{ GAME = 'the original game or its expansion'; HRRTM = 'HiRes Realism Mod v1.01 (HRRTM)'; HZM = 'HaZardModding Co-op Mod'; LOCKNLOAD = "Lock 'n Load"; IRONSIGHTS = 'the Iron Sights mods' }
     $sets = @(
         @{ Data = 'aa_compat', 'aa_characters', 'aa_weapons', 'aa_reloads', 'aa_textures'; Name = 'Allied Assault'; Dir = 'main' },

@@ -36,6 +36,12 @@ It joins the gore, wounds and ragdolls of Brutal Assault with co-op for the camp
 
 The installer compares files by their contents, so the archives may have other names. If something is missing or is another version, it says what.
 
+### Other mods
+
+Play with a clean game and only the mods above if you can. This mod's own files go before those of the mods in the game folder, but another mod that changes weapons, animations, uniforms or mission scripts this one doesn't cover can still break aiming, reloading, the look of the soldiers or a co-op mission. The installer lists the other mods it finds and says which may cause trouble. It doesn't change or remove them.
+
+In co-op, everybody should have the same mods.
+
 ## Installing
 
 1. Download the release zip and extract it anywhere, for example into a new folder inside the game folder.
